@@ -6189,9 +6189,14 @@ function renderDailyScan(sectorFilter) {
     sectorStrip += '</div>';
   }
 
+  const dq = data.data_quality || null;
+  const dqBanner = (dq && (dq.rate_limited || dq.degraded)) ?
+    '<div style="font-size:10px;color:#f59e0b;background:rgba(245,158,11,0.12);border-left:3px solid #f59e0b;padding:6px 8px;border-radius:6px;margin-bottom:8px">⚠ Yahoo rate-limited this scan (' + (dq.coverage_pct != null ? dq.coverage_pct + '% coverage, ' : '') + dq.rate_limit_hits + ' hits). Some names may be missing or have neutral fundamentals — re-run the workflow for a cleaner set.</div>' : '';
+
   out.innerHTML = '<div class="card">' +
     '<div class="card-title">📅 Daily Weighted Scan — free, server-side (no API usage)</div>' +
-    '<div style="font-size:10px;color:var(--muted);margin-bottom:8px">Generated ' + gen + ' · ' + scanned + ' stocks · Market: <span style="color:' + regimeColor + ';font-weight:700">SPY ' + (m.spy_stage || '?') + '</span>, breadth ' + (m.breadth_pct_stage2 != null ? m.breadth_pct_stage2 + '% Stage 2' : 'n/a') + (m.regime_supportive ? ' — supportive of new longs' : ' — NOT supportive (buys flagged WAIT)') + '</div>' +
+    dqBanner +
+    '<div style="font-size:10px;color:var(--muted);margin-bottom:8px">Generated ' + gen + ' · ' + scanned + ' stocks' + (dq && dq.coverage_pct != null ? ' (' + dq.coverage_pct + '% coverage)' : '') + ' · Market: <span style="color:' + regimeColor + ';font-weight:700">SPY ' + (m.spy_stage || '?') + '</span>, breadth ' + (m.breadth_pct_stage2 != null ? m.breadth_pct_stage2 + '% Stage 2' : 'n/a') + (m.regime_supportive ? ' — supportive of new longs' : ' — NOT supportive (buys flagged WAIT)') + '</div>' +
     '<select id="dailySectorSelect" style="width:100%;padding:6px;font-size:10px;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:6px;margin-bottom:10px">' + sectorOpts + '</select>' +
     sectorStrip +
     dailySectionHtml('🟢 TOP BUYS', '#22c55e', buys, 'buyScore', 'weighted buy score /110', gated) +

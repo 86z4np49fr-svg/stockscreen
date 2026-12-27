@@ -326,19 +326,51 @@ def analyze(ticker, df, spy_closes, info):
     }
 
 
+# Tracks how often Yahoo rate-limited us this run.
+RATE_LIMIT = {"hits": 0, "history_fails": 0, "info_fails": 0}
+
+
+def _is_rate_limit(err):
+    s = str(err).lower()
+    return ("too many requests" in s or "rate limit" in s or "429" in s
+            or "yfratelimit" in s or "expecting value" in s)  # JSON-decode failures are Yahoo throttling
+
+
+def _retry(fn, label, tries=3, base_delay=2.0):
+    """Call fn() with exponential backoff; flag rate limits. Returns fn() or None."""
+    import time
+    for attempt in range(1, tries + 1):
+        try:
+            return fn()
+        except Exception as e:
+            rl = _is_rate_limit(e)
+            if rl:
+                RATE_LIMIT["hits"] += 1
+            if attempt < tries:
+                delay = base_delay * (2 ** (attempt - 1)) + (0.3 * attempt)
+                if rl:
+                    print(f"  ⏳ {label}: rate limited (attempt {attempt}/{tries}), backing off {delay:.1f}s", file=sys.stderr)
+                time.sleep(delay)
+            else:
+                flag = "RATE LIMIT" if rl else "failed"
+                print(f"  ! {label}: {flag} after {tries} tries ({e})", file=sys.stderr)
+    return None
+
+
 def fetch_history(ticker):
-    try:
+    def _go():
         df = yf.Ticker(ticker).history(period="1y", interval="1d", auto_adjust=True)
         if df is None or df.empty or len(df) < 200:
             return None
         return df
-    except Exception as e:
-        print(f"  ! {ticker}: fetch failed ({e})", file=sys.stderr)
-        return None
+    df = _retry(_go, f"{ticker} history")
+    if df is None:
+        RATE_LIMIT["history_fails"] += 1
+    return df
 
 
 def fetch_info(ticker):
-    try:
+    def _go():
         info = yf.Ticker(ticker).info
         return {
             "name": info.get("longName") or info.get("shortName"),
@@ -346,8 +378,10 @@ def fetch_info(ticker):
             "earningsGrowth": info.get("earningsGrowth"),
             "profitMargins": info.get("profitMargins"),
         }
-    except Exception:
-        return None
+    info = _retry(_go, f"{ticker} info", tries=2)
+    if info is None:
+        RATE_LIMIT["info_fails"] += 1
+    return info
 
 
 def main():
@@ -358,6 +392,7 @@ def main():
         sys.exit(1)
     spy_closes = spy_df["Close"].dropna()
 
+    import time
     results = []
     for i, t in enumerate(UNIVERSE, 1):
         df = fetch_history(t)
@@ -369,7 +404,8 @@ def main():
             continue
         results.append(r)
         if i % 25 == 0:
-            print(f"  …{i}/{len(UNIVERSE)} scanned")
+            print(f"  …{i}/{len(UNIVERSE)} scanned (rate-limit hits so far: {RATE_LIMIT['hits']})")
+        time.sleep(0.4)  # polite pacing to avoid tripping Yahoo's limiter
 
     buys = sorted([r for r in results if r["verdict"] == "BUY"], key=lambda x: x["buyScore"], reverse=True)[:50]
     sells = sorted([r for r in results if r["verdict"] == "SELL"], key=lambda x: x["sellScore"], reverse=True)[:50]
@@ -399,10 +435,27 @@ def main():
         })
     sector_summary.sort(key=lambda x: x["avg_buy"], reverse=True)
 
+    total = len(UNIVERSE)
+    coverage = round(len(results) / total * 100, 1) if total else 0.0
+    # A run is "degraded" if we lost a meaningful share of the universe to throttling.
+    rate_limited = RATE_LIMIT["hits"] > 0
+    degraded = coverage < 85.0 or RATE_LIMIT["hits"] >= 20
+    data_quality = {
+        "rate_limited": bool(rate_limited),
+        "rate_limit_hits": RATE_LIMIT["hits"],
+        "history_failures": RATE_LIMIT["history_fails"],
+        "info_failures": RATE_LIMIT["info_fails"],
+        "coverage_pct": coverage,
+        "degraded": bool(degraded),
+        "note": ("Yahoo rate-limited this run; some names may be missing or have neutral fundamentals."
+                 if (rate_limited or degraded) else "Full run, no rate limiting detected."),
+    }
+
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "universe_size": len(UNIVERSE),
         "scanned": len(results),
+        "data_quality": data_quality,
         "market": {
             "spy_stage": spy_stage,
             "breadth_pct_stage2": breadth,
@@ -423,9 +476,13 @@ def main():
     os.makedirs("data", exist_ok=True)
     with open("data/scan-results.json", "w") as f:
         json.dump(out, f, indent=2)
-    print(f"\nWrote data/scan-results.json — {len(results)} scanned, "
+    print(f"\nWrote data/scan-results.json — {len(results)}/{total} scanned ({coverage}% coverage), "
           f"{len(buys)} buys / {len(watch)} watch / {len(sells)} sells, "
           f"SPY {spy_stage}, breadth {breadth}%")
+    if rate_limited or degraded:
+        print(f"⚠ YAHOO RATE LIMIT FLAGGED: {RATE_LIMIT['hits']} hits, "
+              f"{RATE_LIMIT['history_fails']} history fails, {RATE_LIMIT['info_fails']} info fails. "
+              f"Run marked degraded={degraded}.", file=sys.stderr)
 
 
 if __name__ == "__main__":
