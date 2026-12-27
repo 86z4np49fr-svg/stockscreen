@@ -1,14 +1,23 @@
 {
-  "generated_at": "2026-12-27T03:45:07.434552+00:00",
+  "generated_at": "2026-12-27T04:06:11.883432+00:00",
   "universe_size": 412,
   "scanned": 394,
+  "data_quality": {
+    "rate_limited": false,
+    "rate_limit_hits": 0,
+    "history_failures": 18,
+    "info_failures": 0,
+    "coverage_pct": 95.6,
+    "degraded": false,
+    "note": "Full run, no rate limiting detected."
+  },
   "market": {
     "spy_stage": "Stage 2 - Advancing",
     "breadth_pct_stage2": 30.5,
     "regime_supportive": true
   },
   "scoring": {
-    "model": "Weighted (adapted from RyanJHamby/stock-screener)",
+    "model": "Weighted trend/fundamentals/risk",
     "buy_max": 110,
     "components": {
       "trend": 40,
@@ -122,6 +131,7 @@
   "buys": [
     {
       "ticker": "CSCO",
+      "name": "Cisco Systems, Inc.",
       "sector": "Technology",
       "price": 133.23,
       "stage": "Stage 2 - Advancing",
@@ -140,6 +150,7 @@
     },
     {
       "ticker": "CVNA",
+      "name": "Carvana Co.",
       "sector": "Consumer Discretionary",
       "price": 80.65,
       "stage": "Stage 2 - Advancing",
@@ -158,6 +169,7 @@
     },
     {
       "ticker": "REGN",
+      "name": "Regeneron Pharmaceuticals, Inc.",
       "sector": "Healthcare",
       "price": 1049.51,
       "stage": "Stage 2 - Advancing",
@@ -176,6 +188,7 @@
     },
     {
       "ticker": "SUPN",
+      "name": "Supernus, Inc.",
       "sector": "Healthcare",
       "price": 33.99,
       "stage": "Stage 2 - Advancing",
@@ -194,6 +207,7 @@
     },
     {
       "ticker": "PLTR",
+      "name": "Palantir Technologies Inc.",
       "sector": "Technology",
       "price": 208.16,
       "stage": "Stage 2 - Advancing",
@@ -212,6 +226,7 @@
     },
     {
       "ticker": "ANET",
+      "name": "Arista Networks, Inc.",
       "sector": "Technology",
       "price": 234.54,
       "stage": "Stage 2 - Advancing",
@@ -230,6 +245,7 @@
     },
     {
       "ticker": "TRGP",
+      "name": "Targa Resources Corp.",
       "sector": "Energy",
       "price": 316.52,
       "stage": "Stage 2 - Advancing",
@@ -248,6 +264,7 @@
     },
     {
       "ticker": "DIS",
+      "name": "The Walt Disney Company",
       "sector": "Communication Services",
       "price": 136.27,
       "stage": "Stage 2 - Advancing",
@@ -266,6 +283,7 @@
     },
     {
       "ticker": "ABNB",
+      "name": "Airbnb, Inc.",
       "sector": "Consumer Discretionary",
       "price": 184.62,
       "stage": "Stage 2 - Advancing",
@@ -284,6 +302,7 @@
     },
     {
       "ticker": "META",
+      "name": "Meta Platforms, Inc.",
       "sector": "Communication Services",
       "price": 736.89,
       "stage": "Stage 2 - Advancing",
@@ -302,6 +321,7 @@
     },
     {
       "ticker": "TXN",
+      "name": "Texas Instruments Incorporated",
       "sector": "Technology",
       "price": 293.69,
       "stage": "Stage 2 - Advancing",
@@ -320,6 +340,7 @@
     },
     {
       "ticker": "FOXA",
+      "name": "Fox Corporation",
       "sector": "Communication Services",
       "price": 74.13,
       "stage": "Stage 2 - Advancing",
@@ -338,6 +359,7 @@
     },
     {
       "ticker": "SHOP",
+      "name": "Shopify Inc.",
       "sector": "Consumer Discretionary",
       "price": 179.99,
       "stage": "Stage 2 - Advancing",
@@ -356,6 +378,7 @@
     },
     {
       "ticker": "GE",
+      "name": "GE Aerospace",
       "sector": "Industrials",
       "price": 360.12,
       "stage": "Stage 2 - Advancing",
@@ -374,6 +397,7 @@
     },
     {
       "ticker": "CDW",
+      "name": "CDW Corporation",
       "sector": "Technology",
       "price": 188.06,
       "stage": "Stage 2 - Advancing",
@@ -392,6 +416,7 @@
     },
     {
       "ticker": "NXPI",
+      "name": "NXP Semiconductors N.V.",
       "sector": "Technology",
       "price": 267.52,
       "stage": "Stage 2 - Advancing",
@@ -410,6 +435,7 @@
     },
     {
       "ticker": "FTNT",
+      "name": "Fortinet, Inc.",
       "sector": "Technology",
       "price": 202.14,
       "stage": "Stage 2 - Advancing",
@@ -428,6 +454,7 @@
     },
     {
       "ticker": "IDXX",
+      "name": "IDEXX Laboratories, Inc.",
       "sector": "Healthcare",
       "price": 732.14,
       "stage": "Stage 2 - Advancing",
@@ -446,6 +473,7 @@
     },
     {
       "ticker": "NUE",
+      "name": "Nucor Corporation",
       "sector": "Materials",
       "price": 275.76,
       "stage": "Stage 2 - Advancing",
@@ -464,6 +492,7 @@
     },
     {
       "ticker": "LYV",
+      "name": "Live Nation Entertainment, Inc.",
       "sector": "Communication Services",
       "price": 197.5,
       "stage": "Stage 2 - Advancing",
@@ -482,6 +511,7 @@
     },
     {
       "ticker": "IBM",
+      "name": "International Business Machines Corporation",
       "sector": "Technology",
       "price": 284.53,
       "stage": "Stage 2 - Advancing",
@@ -500,6 +530,7 @@
     },
     {
       "ticker": "BIIB",
+      "name": "Biogen Inc.",
       "sector": "Healthcare",
       "price": 304.43,
       "stage": "Stage 2 - Advancing",
@@ -518,6 +549,7 @@
     },
     {
       "ticker": "CRWD",
+      "name": "CrowdStrike Holdings, Inc.",
       "sector": "Technology",
       "price": 259.64,
       "stage": "Stage 2 - Advancing",
@@ -536,6 +568,7 @@
     },
     {
       "ticker": "WELL",
+      "name": "Welltower Inc.",
       "sector": "Real Estate",
       "price": 266.81,
       "stage": "Stage 2 - Advancing",
@@ -554,6 +587,7 @@
     },
     {
       "ticker": "V",
+      "name": "Visa Inc.",
       "sector": "Financials",
       "price": 447.41,
       "stage": "Stage 2 - Advancing",
@@ -572,6 +606,7 @@
     },
     {
       "ticker": "GTLB",
+      "name": "GitLab Inc.",
       "sector": "Technology",
       "price": 53.01,
       "stage": "Stage 2 - Advancing",
@@ -590,6 +625,7 @@
     },
     {
       "ticker": "TOST",
+      "name": "Toast, Inc.",
       "sector": "Consumer Discretionary",
       "price": 34.37,
       "stage": "Stage 2 - Advancing",
@@ -608,6 +644,7 @@
     },
     {
       "ticker": "PANW",
+      "name": "Palo Alto Networks, Inc.",
       "sector": "Technology",
       "price": 500.95,
       "stage": "Stage 2 - Advancing",
@@ -626,6 +663,7 @@
     },
     {
       "ticker": "LNG",
+      "name": "Cheniere Energy, Inc.",
       "sector": "Energy",
       "price": 314.6,
       "stage": "Stage 2 - Advancing",
@@ -644,6 +682,7 @@
     },
     {
       "ticker": "MA",
+      "name": "Mastercard Incorporated",
       "sector": "Financials",
       "price": 685.49,
       "stage": "Stage 2 - Advancing",
@@ -662,6 +701,7 @@
     },
     {
       "ticker": "URI",
+      "name": "United Rentals, Inc.",
       "sector": "Industrials",
       "price": 1139.31,
       "stage": "Stage 2 - Advancing",
@@ -680,6 +720,7 @@
     },
     {
       "ticker": "ICE",
+      "name": "Intercontinental Exchange, Inc.",
       "sector": "Financials",
       "price": 181.88,
       "stage": "Stage 2 - Advancing",
@@ -698,6 +739,7 @@
     },
     {
       "ticker": "AMGN",
+      "name": "Amgen Inc.",
       "sector": "Healthcare",
       "price": 476.44,
       "stage": "Stage 2 - Advancing",
@@ -716,6 +758,7 @@
     },
     {
       "ticker": "SBRA",
+      "name": "Sabra Health Care REIT, Inc.",
       "sector": "Real Estate",
       "price": 22.65,
       "stage": "Stage 2 - Advancing",
@@ -734,6 +777,7 @@
     },
     {
       "ticker": "ABBV",
+      "name": "AbbVie Inc.",
       "sector": "Healthcare",
       "price": 292.62,
       "stage": "Stage 2 - Advancing",
@@ -752,6 +796,7 @@
     },
     {
       "ticker": "GWW",
+      "name": "W.W. Grainger, Inc.",
       "sector": "Industrials",
       "price": 1433.16,
       "stage": "Stage 2 - Advancing",
@@ -770,6 +815,7 @@
     },
     {
       "ticker": "GM",
+      "name": "General Motors Company",
       "sector": "Consumer Discretionary",
       "price": 91.67,
       "stage": "Stage 2 - Advancing",
@@ -788,6 +834,7 @@
     },
     {
       "ticker": "ZS",
+      "name": "Zscaler, Inc.",
       "sector": "Technology",
       "price": 289.42,
       "stage": "Stage 2 - Advancing",
@@ -808,6 +855,7 @@
   "watch": [
     {
       "ticker": "TDG",
+      "name": "TransDigm Group Incorporated",
       "sector": "Industrials",
       "price": 1298.29,
       "stage": "Stage 1 - Basing",
@@ -826,6 +874,7 @@
     },
     {
       "ticker": "WST",
+      "name": "West Pharmaceutical Services, Inc.",
       "sector": "Healthcare",
       "price": 383.56,
       "stage": "Stage 3 - Topping",
@@ -844,6 +893,7 @@
     },
     {
       "ticker": "EOG",
+      "name": "EOG Resources, Inc.",
       "sector": "Energy",
       "price": 147.72,
       "stage": "Stage 3 - Topping",
@@ -862,6 +912,7 @@
     },
     {
       "ticker": "COP",
+      "name": "ConocoPhillips",
       "sector": "Energy",
       "price": 136.24,
       "stage": "Stage 3 - Topping",
@@ -880,6 +931,7 @@
     },
     {
       "ticker": "OKE",
+      "name": "ONEOK, Inc.",
       "sector": "Energy",
       "price": 94.9,
       "stage": "Stage 2 - Advancing",
@@ -898,6 +950,7 @@
     },
     {
       "ticker": "TMO",
+      "name": "Thermo Fisher Scientific Inc.",
       "sector": "Healthcare",
       "price": 728.27,
       "stage": "Stage 2 - Advancing",
@@ -916,6 +969,7 @@
     },
     {
       "ticker": "CLX",
+      "name": "The Clorox Company",
       "sector": "Consumer Staples",
       "price": 105.84,
       "stage": "Stage 1 - Basing",
@@ -934,6 +988,7 @@
     },
     {
       "ticker": "AVGO",
+      "name": "Broadcom Inc.",
       "sector": "Technology",
       "price": 398.38,
       "stage": "Stage 1 - Basing",
@@ -952,6 +1007,7 @@
     },
     {
       "ticker": "DHR",
+      "name": "Danaher Corporation",
       "sector": "Healthcare",
       "price": 239.49,
       "stage": "Stage 2 - Advancing",
@@ -970,6 +1026,7 @@
     },
     {
       "ticker": "YUM",
+      "name": "Yum! Brands, Inc.",
       "sector": "Consumer Discretionary",
       "price": 167.88,
       "stage": "Stage 2 - Advancing",
@@ -988,6 +1045,7 @@
     },
     {
       "ticker": "CME",
+      "name": "CME Group Inc.",
       "sector": "Financials",
       "price": 321.96,
       "stage": "Stage 2 - Advancing",
@@ -1006,6 +1064,7 @@
     },
     {
       "ticker": "ETSY",
+      "name": "Etsy, Inc.",
       "sector": "Consumer Discretionary",
       "price": 74.37,
       "stage": "Stage 3 - Topping",
@@ -1024,6 +1083,7 @@
     },
     {
       "ticker": "VLO",
+      "name": "Valero Energy Corporation",
       "sector": "Energy",
       "price": 365.52,
       "stage": "Stage 3 - Topping",
@@ -1042,6 +1102,7 @@
     },
     {
       "ticker": "AMZN",
+      "name": "Amazon.com, Inc.",
       "sector": "Consumer Discretionary",
       "price": 274.21,
       "stage": "Stage 2 - Advancing",
@@ -1060,6 +1121,7 @@
     },
     {
       "ticker": "RTX",
+      "name": "RTX Corporation",
       "sector": "Industrials",
       "price": 211.38,
       "stage": "Stage 2 - Advancing",
@@ -1078,6 +1140,7 @@
     },
     {
       "ticker": "ADP",
+      "name": "Automatic Data Processing, Inc.",
       "sector": "Industrials",
       "price": 317.59,
       "stage": "Stage 2 - Advancing",
@@ -1096,6 +1159,7 @@
     },
     {
       "ticker": "U",
+      "name": "Unity Software Inc.",
       "sector": "Consumer Discretionary",
       "price": 53.49,
       "stage": "Stage 2 - Advancing",
@@ -1114,6 +1178,7 @@
     },
     {
       "ticker": "NET",
+      "name": "Cloudflare, Inc.",
       "sector": "Technology",
       "price": 396.92,
       "stage": "Stage 2 - Advancing",
@@ -1132,6 +1197,7 @@
     },
     {
       "ticker": "DLR",
+      "name": "Digital Realty Trust, Inc.",
       "sector": "Real Estate",
       "price": 174.65,
       "stage": "Stage 3 - Topping",
@@ -1150,6 +1216,7 @@
     },
     {
       "ticker": "UDR",
+      "name": "UDR, Inc.",
       "sector": "Real Estate",
       "price": 38.71,
       "stage": "Stage 2 - Advancing",
@@ -1168,6 +1235,7 @@
     },
     {
       "ticker": "FTV",
+      "name": "Fortive Corporation",
       "sector": "Industrials",
       "price": 65.05,
       "stage": "Stage 2 - Advancing",
@@ -1186,6 +1254,7 @@
     },
     {
       "ticker": "OMC",
+      "name": "Omnicom Group Inc.",
       "sector": "Communication Services",
       "price": 91.25,
       "stage": "Stage 2 - Advancing",
@@ -1204,6 +1273,7 @@
     },
     {
       "ticker": "MTD",
+      "name": "Mettler-Toledo International Inc.",
       "sector": "Healthcare",
       "price": 1692.52,
       "stage": "Stage 2 - Advancing",
@@ -1222,6 +1292,7 @@
     },
     {
       "ticker": "S",
+      "name": "SentinelOne, Inc.",
       "sector": "Technology",
       "price": 34.57,
       "stage": "Stage 2 - Advancing",
@@ -1240,6 +1311,7 @@
     },
     {
       "ticker": "CSX",
+      "name": "CSX Corporation",
       "sector": "Industrials",
       "price": 49.51,
       "stage": "Stage 3 - Topping",
@@ -1258,6 +1330,7 @@
     },
     {
       "ticker": "BLK",
+      "name": "BlackRock, Inc.",
       "sector": "Financials",
       "price": 1142.03,
       "stage": "Stage 3 - Topping",
@@ -1276,6 +1349,7 @@
     },
     {
       "ticker": "RMD",
+      "name": "ResMed Inc.",
       "sector": "Healthcare",
       "price": 243.21,
       "stage": "Stage 3 - Topping",
@@ -1294,6 +1368,7 @@
     },
     {
       "ticker": "SPOT",
+      "name": "Spotify Technology S.A.",
       "sector": "Communication Services",
       "price": 621.6,
       "stage": "Stage 2 - Advancing",
@@ -1312,6 +1387,7 @@
     },
     {
       "ticker": "KEYS",
+      "name": "Keysight Technologies, Inc.",
       "sector": "Technology",
       "price": 307.63,
       "stage": "Stage 3 - Topping",
@@ -1330,6 +1406,7 @@
     },
     {
       "ticker": "EXR",
+      "name": "Extra Space Storage Inc.",
       "sector": "Real Estate",
       "price": 159.13,
       "stage": "Stage 2 - Advancing",
@@ -1348,6 +1425,7 @@
     },
     {
       "ticker": "HUM",
+      "name": "Humana Inc.",
       "sector": "Healthcare",
       "price": 435.11,
       "stage": "Stage 2 - Advancing",
@@ -1366,6 +1444,7 @@
     },
     {
       "ticker": "PG",
+      "name": "The Procter & Gamble Company",
       "sector": "Consumer Staples",
       "price": 176.49,
       "stage": "Stage 2 - Advancing",
@@ -1384,6 +1463,7 @@
     },
     {
       "ticker": "AAPL",
+      "name": "Apple Inc.",
       "sector": "Technology",
       "price": 345.67,
       "stage": "Stage 2 - Advancing",
@@ -1402,6 +1482,7 @@
     },
     {
       "ticker": "FAST",
+      "name": "Fastenal Company",
       "sector": "Industrials",
       "price": 52.43,
       "stage": "Stage 3 - Topping",
@@ -1420,6 +1501,7 @@
     },
     {
       "ticker": "APA",
+      "name": "APA Corporation",
       "sector": "Energy",
       "price": 41.91,
       "stage": "Stage 3 - Topping",
@@ -1438,6 +1520,7 @@
     },
     {
       "ticker": "IQV",
+      "name": "IQVIA Holdings Inc.",
       "sector": "Healthcare",
       "price": 276.67,
       "stage": "Stage 2 - Advancing",
@@ -1456,6 +1539,7 @@
     },
     {
       "ticker": "ROP",
+      "name": "Roper Technologies, Inc.",
       "sector": "Industrials",
       "price": 452.13,
       "stage": "Stage 3 - Topping",
@@ -1474,6 +1558,7 @@
     },
     {
       "ticker": "MLM",
+      "name": "Martin Marietta Materials, Inc.",
       "sector": "Materials",
       "price": 566.03,
       "stage": "Stage 1 - Basing",
@@ -1492,6 +1577,7 @@
     },
     {
       "ticker": "DPZ",
+      "name": "Domino's Pizza, Inc.",
       "sector": "Consumer Discretionary",
       "price": 378.61,
       "stage": "Stage 1 - Basing",
@@ -1510,6 +1596,7 @@
     },
     {
       "ticker": "MNST",
+      "name": "Monster Beverage Corporation",
       "sector": "Consumer Staples",
       "price": 44.52,
       "stage": "Stage 1 - Basing",
@@ -1528,6 +1615,7 @@
     },
     {
       "ticker": "AMT",
+      "name": "American Tower Corporation",
       "sector": "Real Estate",
       "price": 204.29,
       "stage": "Stage 2 - Advancing",
@@ -1546,6 +1634,7 @@
     },
     {
       "ticker": "A",
+      "name": "Agilent Technologies, Inc.",
       "sector": "Healthcare",
       "price": 185.35,
       "stage": "Stage 2 - Advancing",
@@ -1564,6 +1653,7 @@
     },
     {
       "ticker": "AFRM",
+      "name": "Affirm Holdings, Inc.",
       "sector": "Consumer Discretionary",
       "price": 68.82,
       "stage": "Stage 1 - Basing",
@@ -1582,6 +1672,7 @@
     },
     {
       "ticker": "GD",
+      "name": "General Dynamics Corporation",
       "sector": "Industrials",
       "price": 381.32,
       "stage": "Stage 2 - Advancing",
@@ -1600,6 +1691,7 @@
     },
     {
       "ticker": "WEC",
+      "name": "WEC Energy Group, Inc.",
       "sector": "Utilities",
       "price": 117.86,
       "stage": "Stage 2 - Advancing",
@@ -1618,6 +1710,7 @@
     },
     {
       "ticker": "DLTR",
+      "name": "Dollar Tree, Inc.",
       "sector": "Consumer Discretionary",
       "price": 147.31,
       "stage": "Stage 2 - Advancing",
@@ -1636,6 +1729,7 @@
     },
     {
       "ticker": "RBLX",
+      "name": "Roblox Corporation",
       "sector": "Consumer Discretionary",
       "price": 77.61,
       "stage": "Stage 2 - Advancing",
@@ -1654,6 +1748,7 @@
     },
     {
       "ticker": "KIM",
+      "name": "Kimco Realty Corporation",
       "sector": "Real Estate",
       "price": 25.04,
       "stage": "Stage 2 - Advancing",
@@ -1672,6 +1767,7 @@
     },
     {
       "ticker": "IR",
+      "name": "Ingersoll Rand Inc.",
       "sector": "Industrials",
       "price": 85.41,
       "stage": "Stage 1 - Basing",
@@ -1690,6 +1786,7 @@
     },
     {
       "ticker": "XEL",
+      "name": "Xcel Energy Inc.",
       "sector": "Utilities",
       "price": 80.22,
       "stage": "Stage 1 - Basing",
@@ -1710,6 +1807,7 @@
   "sells": [
     {
       "ticker": "RH",
+      "name": "RH",
       "sector": "Consumer Discretionary",
       "price": 56.89,
       "stage": "Stage 4 - Declining",
@@ -1728,6 +1826,7 @@
     },
     {
       "ticker": "LEN",
+      "name": "Lennar Corporation",
       "sector": "Consumer Discretionary",
       "price": 63.16,
       "stage": "Stage 4 - Declining",
@@ -1746,6 +1845,7 @@
     },
     {
       "ticker": "LRCX",
+      "name": "Lam Research Corporation",
       "sector": "Technology",
       "price": 179.05,
       "stage": "Stage 4 - Declining",
@@ -1764,6 +1864,7 @@
     },
     {
       "ticker": "FMC",
+      "name": "FMC Corporation",
       "sector": "Materials",
       "price": 3.39,
       "stage": "Stage 4 - Declining",
@@ -1782,6 +1883,7 @@
     },
     {
       "ticker": "NVR",
+      "name": "NVR, Inc.",
       "sector": "Consumer Discretionary",
       "price": 4857.21,
       "stage": "Stage 4 - Declining",
@@ -1800,6 +1902,7 @@
     },
     {
       "ticker": "ALB",
+      "name": "Albemarle Corporation",
       "sector": "Materials",
       "price": 82.71,
       "stage": "Stage 4 - Declining",
@@ -1818,6 +1921,7 @@
     },
     {
       "ticker": "WHR",
+      "name": "Whirlpool Corporation",
       "sector": "Consumer Discretionary",
       "price": 21.15,
       "stage": "Stage 4 - Declining",
@@ -1836,6 +1940,7 @@
     },
     {
       "ticker": "WAFD",
+      "name": "WaFd, Inc.",
       "sector": "Financials",
       "price": 24.06,
       "stage": "Stage 4 - Declining",
@@ -1854,6 +1959,7 @@
     },
     {
       "ticker": "APTV",
+      "name": "Aptiv PLC",
       "sector": "Consumer Discretionary",
       "price": 37.58,
       "stage": "Stage 4 - Declining",
@@ -1872,6 +1978,7 @@
     },
     {
       "ticker": "FIS",
+      "name": "Fidelity National Information Services, Inc.",
       "sector": "Financials",
       "price": 25.01,
       "stage": "Stage 4 - Declining",
@@ -1890,6 +1997,7 @@
     },
     {
       "ticker": "WERN",
+      "name": "Werner Enterprises, Inc.",
       "sector": "Industrials",
       "price": 26.25,
       "stage": "Stage 4 - Declining",
@@ -1908,6 +2016,7 @@
     },
     {
       "ticker": "DKNG",
+      "name": "DraftKings Inc.",
       "sector": "Consumer Discretionary",
       "price": 17.7,
       "stage": "Stage 4 - Declining",
@@ -1926,6 +2035,7 @@
     },
     {
       "ticker": "AMAT",
+      "name": "Applied Materials, Inc.",
       "sector": "Technology",
       "price": 297.52,
       "stage": "Stage 4 - Declining",
@@ -1944,6 +2054,7 @@
     },
     {
       "ticker": "SOFI",
+      "name": "SoFi Technologies, Inc.",
       "sector": "Financials",
       "price": 13.36,
       "stage": "Stage 4 - Declining",
@@ -1962,6 +2073,7 @@
     },
     {
       "ticker": "CARR",
+      "name": "Carrier Global Corporation",
       "sector": "Industrials",
       "price": 50.98,
       "stage": "Stage 4 - Declining",
@@ -1980,6 +2092,7 @@
     },
     {
       "ticker": "CAT",
+      "name": "Caterpillar Inc.",
       "sector": "Industrials",
       "price": 588.78,
       "stage": "Stage 4 - Declining",
@@ -1998,6 +2111,7 @@
     },
     {
       "ticker": "CCOI",
+      "name": "Cogent Communications Holdings, Inc.",
       "sector": "Communication Services",
       "price": 4.23,
       "stage": "Stage 4 - Declining",
@@ -2016,6 +2130,7 @@
     },
     {
       "ticker": "COIN",
+      "name": "Coinbase Global, Inc.",
       "sector": "Financials",
       "price": 101.72,
       "stage": "Stage 4 - Declining",
@@ -2034,6 +2149,7 @@
     },
     {
       "ticker": "GLW",
+      "name": "Corning Incorporated",
       "sector": "Technology",
       "price": 107.11,
       "stage": "Stage 4 - Declining",
@@ -2052,6 +2168,7 @@
     },
     {
       "ticker": "PARA",
+      "name": "Parabolic Technologies, Inc.",
       "sector": "Communication Services",
       "price": 2.14,
       "stage": "Stage 4 - Declining",
@@ -2070,6 +2187,7 @@
     },
     {
       "ticker": "NOW",
+      "name": "ServiceNow, Inc.",
       "sector": "Technology",
       "price": 80.26,
       "stage": "Stage 4 - Declining",
@@ -2088,6 +2206,7 @@
     },
     {
       "ticker": "BA",
+      "name": "The Boeing Company",
       "sector": "Industrials",
       "price": 162.22,
       "stage": "Stage 4 - Declining",
@@ -2106,6 +2225,7 @@
     },
     {
       "ticker": "CMI",
+      "name": "Cummins Inc.",
       "sector": "Industrials",
       "price": 456.52,
       "stage": "Stage 4 - Declining",
@@ -2124,6 +2244,7 @@
     },
     {
       "ticker": "HUBS",
+      "name": "HubSpot, Inc.",
       "sector": "Technology",
       "price": 160.99,
       "stage": "Stage 4 - Declining",
@@ -2142,6 +2263,7 @@
     },
     {
       "ticker": "PATH",
+      "name": "UiPath, Inc.",
       "sector": "Technology",
       "price": 9.28,
       "stage": "Stage 4 - Declining",
@@ -2160,6 +2282,7 @@
     },
     {
       "ticker": "NVDA",
+      "name": "NVIDIA Corporation",
       "sector": "Technology",
       "price": 141.83,
       "stage": "Stage 4 - Declining",
@@ -2178,6 +2301,7 @@
     },
     {
       "ticker": "HBAN",
+      "name": "Huntington Bancshares Incorporated",
       "sector": "Financials",
       "price": 13.59,
       "stage": "Stage 4 - Declining",
@@ -2196,6 +2320,7 @@
     },
     {
       "ticker": "COF",
+      "name": "Capital One Financial Corporation",
       "sector": "Financials",
       "price": 171.88,
       "stage": "Stage 4 - Declining",
@@ -2214,6 +2339,7 @@
     },
     {
       "ticker": "UBER",
+      "name": "Uber Technologies, Inc.",
       "sector": "Consumer Discretionary",
       "price": 61.67,
       "stage": "Stage 4 - Declining",
@@ -2232,6 +2358,7 @@
     },
     {
       "ticker": "KLAC",
+      "name": "KLA Corporation",
       "sector": "Technology",
       "price": 138.6,
       "stage": "Stage 4 - Declining",
@@ -2250,6 +2377,7 @@
     },
     {
       "ticker": "FCX",
+      "name": "Freeport-McMoRan Inc.",
       "sector": "Materials",
       "price": 51.18,
       "stage": "Stage 4 - Declining",
@@ -2268,6 +2396,7 @@
     },
     {
       "ticker": "KEY",
+      "name": "KeyCorp",
       "sector": "Financials",
       "price": 18.17,
       "stage": "Stage 4 - Declining",
@@ -2286,6 +2415,7 @@
     },
     {
       "ticker": "MLI",
+      "name": "Mueller Industries, Inc.",
       "sector": "Industrials",
       "price": 52.67,
       "stage": "Stage 4 - Declining",
@@ -2304,6 +2434,7 @@
     },
     {
       "ticker": "MTB",
+      "name": "M&T Bank Corporation",
       "sector": "Financials",
       "price": 192.07,
       "stage": "Stage 4 - Declining",
@@ -2322,6 +2453,7 @@
     },
     {
       "ticker": "BBWI",
+      "name": "Bath & Body Works, Inc.",
       "sector": "Consumer Discretionary",
       "price": 13.55,
       "stage": "Stage 3 - Topping",
@@ -2340,6 +2472,7 @@
     },
     {
       "ticker": "BKNG",
+      "name": "Booking Holdings Inc.",
       "sector": "Consumer Discretionary",
       "price": 153.0,
       "stage": "Stage 4 - Declining",
@@ -2358,6 +2491,7 @@
     },
     {
       "ticker": "RF",
+      "name": "Regions Financial Corporation",
       "sector": "Financials",
       "price": 24.55,
       "stage": "Stage 4 - Declining",
@@ -2376,6 +2510,7 @@
     },
     {
       "ticker": "HRL",
+      "name": "Hormel Foods Corporation",
       "sector": "Consumer Staples",
       "price": 18.73,
       "stage": "Stage 4 - Declining",
@@ -2394,6 +2529,7 @@
     },
     {
       "ticker": "GS",
+      "name": "The Goldman Sachs Group, Inc.",
       "sector": "Financials",
       "price": 819.19,
       "stage": "Stage 4 - Declining",
@@ -2412,6 +2548,7 @@
     },
     {
       "ticker": "HOOD",
+      "name": "Robinhood Markets, Inc.",
       "sector": "Consumer Discretionary",
       "price": 76.64,
       "stage": "Stage 4 - Declining",
@@ -2430,6 +2567,7 @@
     },
     {
       "ticker": "ETN",
+      "name": "Eaton Corporation plc",
       "sector": "Industrials",
       "price": 335.28,
       "stage": "Stage 4 - Declining",
@@ -2448,6 +2586,7 @@
     },
     {
       "ticker": "NKE",
+      "name": "NIKE, Inc.",
       "sector": "Consumer Discretionary",
       "price": 33.29,
       "stage": "Stage 4 - Declining",
@@ -2466,6 +2605,7 @@
     },
     {
       "ticker": "CFG",
+      "name": "Citizens Financial Group, Inc.",
       "sector": "Financials",
       "price": 55.92,
       "stage": "Stage 4 - Declining",
@@ -2484,6 +2624,7 @@
     },
     {
       "ticker": "SYF",
+      "name": "Synchrony Financial",
       "sector": "Financials",
       "price": 64.11,
       "stage": "Stage 4 - Declining",
@@ -2502,6 +2643,7 @@
     },
     {
       "ticker": "BKR",
+      "name": "Baker Hughes Company",
       "sector": "Energy",
       "price": 48.82,
       "stage": "Stage 4 - Declining",
@@ -2520,6 +2662,7 @@
     },
     {
       "ticker": "PFS",
+      "name": "Provident Financial Services, Inc.",
       "sector": "Financials",
       "price": 19.28,
       "stage": "Stage 4 - Declining",
@@ -2538,6 +2681,7 @@
     },
     {
       "ticker": "TFC",
+      "name": "Truist Financial Corporation",
       "sector": "Financials",
       "price": 42.85,
       "stage": "Stage 4 - Declining",
@@ -2556,6 +2700,7 @@
     },
     {
       "ticker": "CDNS",
+      "name": "Cadence Design Systems, Inc.",
       "sector": "Technology",
       "price": 279.62,
       "stage": "Stage 4 - Declining",
@@ -2574,6 +2719,7 @@
     },
     {
       "ticker": "BAC",
+      "name": "Bank of America Corporation",
       "sector": "Financials",
       "price": 47.45,
       "stage": "Stage 4 - Declining",
@@ -2592,6 +2738,7 @@
     },
     {
       "ticker": "INTC",
+      "name": "Intel Corporation",
       "sector": "Technology",
       "price": 57.07,
       "stage": "Stage 4 - Declining",
