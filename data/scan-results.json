@@ -1,0 +1,2712 @@
+{
+  "generated_at": "2026-12-27T03:05:15.850776+00:00",
+  "universe_size": 50,
+  "scanned": 50,
+  "market": {
+    "spy_stage": "Stage 1 - Basing",
+    "breadth_pct_stage2": 28.0,
+    "regime_supportive": true
+  },
+  "results": [
+    {
+      "price": 345.67,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 42.5,
+      "pct_below_52w_high": 4.2,
+      "rs_vs_spy": 19.9,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "AAPL"
+    },
+    {
+      "price": 736.89,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 42.0,
+      "pct_below_52w_high": 5.4,
+      "rs_vs_spy": 32.0,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "META"
+    },
+    {
+      "price": 274.21,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 39.9,
+      "pct_below_52w_high": 4.5,
+      "rs_vs_spy": 15.7,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "AMZN"
+    },
+    {
+      "price": 447.41,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 53.1,
+      "pct_below_52w_high": 0.0,
+      "rs_vs_spy": 31.4,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "V"
+    },
+    {
+      "price": 176.49,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 32.0,
+      "pct_below_52w_high": 1.0,
+      "rs_vs_spy": 18.0,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "PG"
+    },
+    {
+      "price": 685.49,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 48.0,
+      "pct_below_52w_high": 0.0,
+      "rs_vs_spy": 35.7,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "MA"
+    },
+    {
+      "price": 292.62,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 55.4,
+      "pct_below_52w_high": 3.4,
+      "rs_vs_spy": 14.9,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "ABBV"
+    },
+    {
+      "price": 728.27,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 67.7,
+      "pct_below_52w_high": 0.0,
+      "rs_vs_spy": 40.0,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "TMO"
+    },
+    {
+      "price": 239.49,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 49.6,
+      "pct_below_52w_high": 0.6,
+      "rs_vs_spy": 20.4,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "DHR"
+    },
+    {
+      "price": 293.69,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 73.0,
+      "pct_below_52w_high": 11.2,
+      "rs_vs_spy": 1.8,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "TXN"
+    },
+    {
+      "price": 284.53,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 44.9,
+      "pct_below_52w_high": 13.2,
+      "rs_vs_spy": 4.1,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "IBM"
+    },
+    {
+      "price": 476.44,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 53.7,
+      "pct_below_52w_high": 2.5,
+      "rs_vs_spy": 32.4,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "AMGN"
+    },
+    {
+      "price": 470.15,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 31.4,
+      "pct_below_52w_high": 9.2,
+      "rs_vs_spy": 20.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "SPGI"
+    },
+    {
+      "price": 208.16,
+      "score": 110,
+      "maxScore": 110,
+      "passCount": 8,
+      "stage": "Stage 2 - Advancing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 95.7,
+      "pct_below_52w_high": 2.2,
+      "rs_vs_spy": 82.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "PLTR"
+    },
+    {
+      "price": 466.63,
+      "score": 100,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 34.1,
+      "pct_below_52w_high": 16.4,
+      "rs_vs_spy": 23.5,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "MSFT"
+    },
+    {
+      "price": 1349.81,
+      "score": 100,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 59.4,
+      "pct_below_52w_high": 8.5,
+      "rs_vs_spy": 9.9,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "LLY"
+    },
+    {
+      "price": 160.16,
+      "score": 100,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 39.0,
+      "pct_below_52w_high": 14.5,
+      "rs_vs_spy": 16.7,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "XOM"
+    },
+    {
+      "price": 209.73,
+      "score": 100,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 45.3,
+      "pct_below_52w_high": 10.6,
+      "rs_vs_spy": 22.6,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "CVX"
+    },
+    {
+      "price": 138.86,
+      "score": 100,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 36.6,
+      "pct_below_52w_high": 10.4,
+      "rs_vs_spy": 7.1,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "MRK"
+    },
+    {
+      "price": 94.07,
+      "score": 100,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 43.3,
+      "pct_below_52w_high": 5.9,
+      "rs_vs_spy": 13.0,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "KO"
+    },
+    {
+      "price": 225.76,
+      "score": 100,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 94.9,
+      "pct_below_52w_high": 20.2,
+      "rs_vs_spy": 76.4,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "ACN"
+    },
+    {
+      "price": 108.03,
+      "score": 95,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 3 - Topping",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 33.5,
+      "pct_below_52w_high": 14.5,
+      "rs_vs_spy": 14.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "ABT"
+    },
+    {
+      "price": 133.23,
+      "score": 95,
+      "maxScore": 110,
+      "passCount": 7,
+      "stage": "Stage 1 - Basing",
+      "verdict": "BUY CANDIDATE",
+      "pct_above_52w_low": 85.4,
+      "pct_below_52w_high": 0.6,
+      "rs_vs_spy": 15.9,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "CSCO"
+    },
+    {
+      "price": 360.12,
+      "score": 85,
+      "maxScore": 110,
+      "passCount": 6,
+      "stage": "Stage 1 - Basing",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 34.3,
+      "pct_below_52w_high": 7.2,
+      "rs_vs_spy": -4.3,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "GE"
+    },
+    {
+      "price": 398.38,
+      "score": 80,
+      "maxScore": 110,
+      "passCount": 6,
+      "stage": "Stage 1 - Basing",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 43.6,
+      "pct_below_52w_high": 19.1,
+      "rs_vs_spy": 7.4,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "AVGO"
+    },
+    {
+      "price": 1051.81,
+      "score": 80,
+      "maxScore": 110,
+      "passCount": 6,
+      "stage": "Stage 1 - Basing",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 27.6,
+      "pct_below_52w_high": 6.0,
+      "rs_vs_spy": 11.7,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "COST"
+    },
+    {
+      "price": 508.25,
+      "score": 75,
+      "maxScore": 110,
+      "passCount": 5,
+      "stage": "Stage 3 - Topping",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 22.0,
+      "pct_below_52w_high": 6.7,
+      "rs_vs_spy": -3.7,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "LIN"
+    },
+    {
+      "price": 184.37,
+      "score": 70,
+      "maxScore": 110,
+      "passCount": 5,
+      "stage": "Stage 3 - Topping",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 24.7,
+      "pct_below_52w_high": 13.2,
+      "rs_vs_spy": 1.6,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "PM"
+    },
+    {
+      "price": 124.71,
+      "score": 65,
+      "maxScore": 110,
+      "passCount": 5,
+      "stage": "Stage 1 - Basing",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 22.3,
+      "pct_below_52w_high": 7.3,
+      "rs_vs_spy": 6.1,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "WMT"
+    },
+    {
+      "price": 438.28,
+      "score": 65,
+      "maxScore": 110,
+      "passCount": 5,
+      "stage": "Stage 1 - Basing",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 33.4,
+      "pct_below_52w_high": 27.4,
+      "rs_vs_spy": 6.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "ISRG"
+    },
+    {
+      "price": 350.35,
+      "score": 60,
+      "maxScore": 110,
+      "passCount": 4,
+      "stage": "Stage 3 - Topping",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 39.4,
+      "pct_below_52w_high": 23.1,
+      "rs_vs_spy": -19.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "UNH"
+    },
+    {
+      "price": 332.4,
+      "score": 60,
+      "maxScore": 110,
+      "passCount": 4,
+      "stage": "Stage 3 - Topping",
+      "verdict": "WATCH",
+      "pct_above_52w_low": 20.7,
+      "pct_below_52w_high": 14.0,
+      "rs_vs_spy": -5.5,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "HD"
+    },
+    {
+      "price": 141.93,
+      "score": 50,
+      "maxScore": 110,
+      "passCount": 4,
+      "stage": "Stage 1 - Basing",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 16.2,
+      "pct_below_52w_high": 13.8,
+      "rs_vs_spy": 0.4,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "PEP"
+    },
+    {
+      "price": 287.03,
+      "score": 50,
+      "maxScore": 110,
+      "passCount": 4,
+      "stage": "Stage 1 - Basing",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 26.1,
+      "pct_below_52w_high": 13.8,
+      "rs_vs_spy": 5.8,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "MCD"
+    },
+    {
+      "price": 311.5,
+      "score": 45,
+      "maxScore": 110,
+      "passCount": 3,
+      "stage": "Stage 3 - Topping",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 13.2,
+      "pct_below_52w_high": 14.6,
+      "rs_vs_spy": -6.6,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "JPM"
+    },
+    {
+      "price": 481.1,
+      "score": 45,
+      "maxScore": 110,
+      "passCount": 3,
+      "stage": "Stage 1 - Basing",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 155.6,
+      "pct_below_52w_high": 26.9,
+      "rs_vs_spy": -9.9,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "AMD"
+    },
+    {
+      "price": 164.86,
+      "score": 45,
+      "maxScore": 110,
+      "passCount": 3,
+      "stage": "Stage 3 - Topping",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 37.1,
+      "pct_below_52w_high": 35.6,
+      "rs_vs_spy": -14.1,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "QCOM"
+    },
+    {
+      "price": 156.67,
+      "score": 30,
+      "maxScore": 110,
+      "passCount": 2,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 7.6,
+      "pct_below_52w_high": 41.3,
+      "rs_vs_spy": -2.7,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "CRM"
+    },
+    {
+      "price": 79.84,
+      "score": 30,
+      "maxScore": 110,
+      "passCount": 2,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 11.0,
+      "pct_below_52w_high": 16.5,
+      "rs_vs_spy": -5.8,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "WFC"
+    },
+    {
+      "price": 120.04,
+      "score": 25,
+      "maxScore": 110,
+      "passCount": 2,
+      "stage": "Stage 3 - Topping",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 30.1,
+      "pct_below_52w_high": 51.7,
+      "rs_vs_spy": -20.7,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "ORCL"
+    },
+    {
+      "price": 141.83,
+      "score": 15,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 19.9,
+      "pct_below_52w_high": 41.6,
+      "rs_vs_spy": -28.3,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "NVDA"
+    },
+    {
+      "price": 47.45,
+      "score": 15,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 9.0,
+      "pct_below_52w_high": 26.4,
+      "rs_vs_spy": -19.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "BAC"
+    },
+    {
+      "price": 80.26,
+      "score": 15,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 8.1,
+      "pct_below_52w_high": 49.7,
+      "rs_vs_spy": -20.5,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "NOW"
+    },
+    {
+      "price": 153.0,
+      "score": 15,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 6.9,
+      "pct_below_52w_high": 30.0,
+      "rs_vs_spy": -17.4,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": true,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "BKNG"
+    },
+    {
+      "price": 292.91,
+      "score": 10,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 3 - Topping",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 13.1,
+      "pct_below_52w_high": 28.2,
+      "rs_vs_spy": -15.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "GOOGL"
+    },
+    {
+      "price": 65.59,
+      "score": 10,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 3 - Topping",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 16.0,
+      "pct_below_52w_high": 39.8,
+      "rs_vs_spy": -13.3,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": true,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "NFLX"
+    },
+    {
+      "price": 209.3,
+      "score": 10,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 10.1,
+      "pct_below_52w_high": 41.3,
+      "rs_vs_spy": 1.1,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "ADBE"
+    },
+    {
+      "price": 284.41,
+      "score": 10,
+      "maxScore": 110,
+      "passCount": 1,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 13.5,
+      "pct_below_52w_high": 57.5,
+      "rs_vs_spy": 5.1,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": true,
+          "pts": 10
+        }
+      ],
+      "ticker": "INTU"
+    },
+    {
+      "price": 588.78,
+      "score": 0,
+      "maxScore": 110,
+      "passCount": 0,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 15.9,
+      "pct_below_52w_high": 44.9,
+      "rs_vs_spy": -42.8,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "CAT"
+    },
+    {
+      "price": 61.67,
+      "score": 0,
+      "maxScore": 110,
+      "passCount": 0,
+      "stage": "Stage 4 - Declining",
+      "verdict": "AVOID",
+      "pct_above_52w_low": 9.9,
+      "pct_below_52w_high": 30.1,
+      "rs_vs_spy": -21.2,
+      "criteria": [
+        {
+          "label": "Price above 150 & 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "150-day SMA above 200-day SMA",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "200-day SMA trending up",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "50-day SMA above 150 & 200",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Price above 50-day SMA",
+          "pass": false,
+          "pts": 10
+        },
+        {
+          "label": "At least 30% above 52-week low",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Within 25% of 52-week high",
+          "pass": false,
+          "pts": 15
+        },
+        {
+          "label": "Positive relative strength vs SPY",
+          "pass": false,
+          "pts": 10
+        }
+      ],
+      "ticker": "UBER"
+    }
+  ]
+}
