@@ -1,0 +1,42 @@
+name: Daily Trend Scan
+
+on:
+  schedule:
+    # 12:30 UTC (~7:30am ET) on weekdays, after US market data settles from prior close
+    - cron: '30 12 * * 1-5'
+  workflow_dispatch:   # lets you run it manually from the Actions tab anytime
+
+permissions:
+  contents: write      # allow the job to commit scan-results.json back to the repo
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install yfinance pandas numpy
+
+      - name: Run Minervini trend scan
+        run: python scan/daily_scan.py
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/scan-results.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: daily trend scan $(date -u +'%Y-%m-%d')"
+            git push
+          fi

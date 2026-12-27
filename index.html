@@ -532,12 +532,13 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color
     <div class="row">
       <input type="text" id="trendTicker" placeholder="Enter a ticker for a full scorecard e.g. NVDA" style="max-width:280px">
       <button class="btn btn-go" id="trendScoreBtn">Score It 📈</button>
-      <button class="btn btn-ghost" id="trendScanBtn">Scan Watchlist</button>
+      <button class="btn btn-ghost" id="trendScanBtn">Scan Watchlist (live)</button>
+      <button class="btn btn-ghost" id="trendDailyBtn">📅 Daily Scan (free)</button>
     </div>
-    <div id="trendOutput" class="empty">Enter a ticker for a full 8-criteria scorecard, or click "Scan Watchlist" to rank a curated set of liquid leaders.</div>
+    <div id="trendOutput" class="empty">Enter a ticker for a full 8-criteria scorecard, click "Daily Scan" for the free server-side results (no API usage), or "Scan Watchlist" for a live on-demand scan.</div>
   </div>
 
-  <footer>Not financial advice. Data from Finnhub + Twelve Data. <b id="appVersion" style="color:var(--accent)">v7.1 TREND TEMPLATE</b></footer>
+  <footer>Not financial advice. Data from Finnhub + Twelve Data. <b id="appVersion" style="color:var(--accent)">v7.2 DAILY SCAN</b></footer>
 </div>
 
 <script>
@@ -6002,6 +6003,56 @@ function renderTrendScorecard(ticker, r) {
   '</div>';
 }
 
+// Reads the free, server-side daily scan committed by GitHub Actions
+// (data/scan-results.json). Zero API usage — no Finnhub, no Twelve Data.
+async function loadDailyScan() {
+  const out = document.getElementById('trendOutput');
+  if (!out) return;
+  out.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Loading free daily scan results…</div>';
+  let data = null;
+  try {
+    const r = await fetch('data/scan-results.json?t=' + Date.now());
+    if (r.ok) data = await r.json();
+  } catch (e) {}
+  if (!data || !Array.isArray(data.results) || data.results.length === 0) {
+    out.innerHTML = '<div class="card"><div style="font-weight:700;margin-bottom:6px">📅 Daily scan not available yet</div><div style="font-size:11px;color:var(--muted);line-height:1.7">This reads <code>data/scan-results.json</code>, produced free each weekday by the GitHub Actions workflow (no API quota used). It will appear after the first scan runs — trigger it manually from your repo\'s <b>Actions → Daily Trend Scan → Run workflow</b>, or wait for the 7:30am ET schedule. Meanwhile, the live single-ticker scorecard above works now.</div></div>';
+    return;
+  }
+
+  const m = data.market || {};
+  const regimeColor = m.regime_supportive ? 'var(--green)' : 'var(--red)';
+  const gen = data.generated_at ? new Date(data.generated_at).toLocaleString() : 'unknown';
+  let rows = '';
+  data.results.forEach(function(x) {
+    const vColor = x.verdict === 'BUY CANDIDATE' ? '#22c55e' : x.verdict === 'WATCH' ? '#60a5fa' : '#ef4444';
+    const gated = x.verdict === 'BUY CANDIDATE' && m.regime_supportive === false;
+    rows += '<div class="mover-row" data-daily-ticker="' + x.ticker + '" style="font-size:11px">' +
+      '<div><span style="font-family:monospace;font-weight:800">' + x.ticker + '</span> <span style="font-size:9px;color:var(--muted)">' + (x.stage || '').split(' -')[0] + '</span></div>' +
+      '<div style="display:flex;gap:10px;align-items:center">' +
+        '<span style="font-size:9px;color:var(--muted)">' + x.passCount + '/8</span>' +
+        '<span style="font-weight:800;color:' + vColor + '">' + x.score + '</span>' +
+        '<span style="font-size:9px;font-weight:700;color:' + (gated ? '#f59e0b' : vColor) + '">' + (gated ? 'QUALIFIES — market WAIT' : x.verdict) + '</span>' +
+      '</div></div>';
+  });
+
+  out.innerHTML = '<div class="card">' +
+    '<div class="card-title">📅 Daily Trend Scan — free, server-side (no API usage)</div>' +
+    '<div style="font-size:10px;color:var(--muted);margin-bottom:8px">Generated ' + gen + ' · ' + data.scanned + ' stocks · Market: <span style="color:' + regimeColor + ';font-weight:700">SPY ' + (m.spy_stage || '?') + '</span>, breadth ' + (m.breadth_pct_stage2 != null ? m.breadth_pct_stage2 + '% in Stage 2' : 'n/a') + (m.regime_supportive ? ' — supportive of new longs' : ' — NOT supportive (buys gated)') + '</div>' +
+    rows +
+    '<div style="font-size:9px;color:var(--muted);margin-top:8px">Click any row for the live single-ticker scorecard. Refreshed automatically each weekday by GitHub Actions. Educational, not financial advice.</div>' +
+  '</div>';
+
+  setTimeout(function() {
+    document.querySelectorAll('[data-daily-ticker]').forEach(function(el) {
+      el.addEventListener('click', function() {
+        const t = this.getAttribute('data-daily-ticker');
+        const inp = document.getElementById('trendTicker'); if (inp) inp.value = t;
+        scoreTrendTicker();
+      });
+    });
+  }, 0);
+}
+
 async function scanTrendWatchlist() {
   const out = document.getElementById('trendOutput');
   if (!out || trendScanRunning) return;
@@ -9193,6 +9244,7 @@ document.getElementById('compareBtn').addEventListener('click', runCompare);
 document.getElementById('chainLoadBtn').addEventListener('click', loadExchangeChain);
 document.getElementById('trendScoreBtn').addEventListener('click', scoreTrendTicker);
 document.getElementById('trendScanBtn').addEventListener('click', scanTrendWatchlist);
+document.getElementById('trendDailyBtn').addEventListener('click', loadDailyScan);
 document.getElementById('trendTicker').addEventListener('keydown', function(e){ if(e.key==='Enter') scoreTrendTicker(); });
 document.getElementById('chainTicker').addEventListener('keydown', function(e) { if (e.key === 'Enter') loadExchangeChain(); });
 document.getElementById('compareInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') runCompare(); });
