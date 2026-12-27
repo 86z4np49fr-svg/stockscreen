@@ -5909,7 +5909,29 @@ function classifyStage(closes) {
   return { stage: 'Stage 3 — Topping', note: 'Churning near highs with weakening structure; momentum fading.' };
 }
 
-// The 8-criterion Minervini Trend Template. Returns criteria array + score/110.
+// Linear-regression slope of an SMA over `periods` bars, % of avg price per day.
+function smaSlopePct(closes, period, lookback) {
+  lookback = lookback || 20;
+  const vals = [];
+  for (let i = closes.length - lookback; i < closes.length; i++) {
+    if (i - period + 1 < 0) continue;
+    let sum = 0; for (let k = i - period + 1; k <= i; k++) sum += closes[k];
+    vals.push(sum / period);
+  }
+  if (vals.length < 2) return 0;
+  const n = vals.length; let sx = 0, sy = 0, sxy = 0, sxx = 0;
+  for (let i = 0; i < n; i++) { sx += i; sy += vals[i]; sxy += i * vals[i]; sxx += i * i; }
+  const denom = (n * sxx - sx * sx);
+  if (denom === 0) return 0;
+  const coef = (n * sxy - sx * sy) / denom;
+  const avg = sy / n;
+  return avg ? (coef / avg * 100) : 0;
+}
+
+// LIVE weighted model — matches the server-side daily scan (scan/daily_scan.py)
+// so the same stock gets the SAME verdict in Score It and in the Daily Scan.
+// Note: in-browser we have no fundamentals, so fundamentals use the same
+// neutral 20/40 the Python scan uses when fundamentals are missing.
 function trendTemplate(data, spyCloses) {
   const closes = data.closes;
   const price = closes[closes.length - 1];
@@ -5918,36 +5940,91 @@ function trendTemplate(data, spyCloses) {
   const hi52 = Math.max.apply(null, data.highs.slice(-252));
   const lo52 = Math.min.apply(null, data.lows.slice(-252));
   const rs = relStrengthScore(closes, spyCloses);
+  const stageObj = classifyStage(closes);
+  const stage = stageObj.stage;
 
-  const c = [];
-  c.push({ label: 'Price above 150-day & 200-day SMA', pass: price > s150 && price > s200, detail: '$' + price.toFixed(2) + ' vs 150d $' + s150.toFixed(2) + ', 200d $' + s200.toFixed(2), pts: 15 });
-  c.push({ label: '150-day SMA above 200-day SMA', pass: s150 > s200, detail: '$' + s150.toFixed(2) + ' vs $' + s200.toFixed(2), pts: 15 });
-  c.push({ label: '200-day SMA trending up (≥1 month)', pass: s200prev != null && s200 > s200prev, detail: 'now $' + s200.toFixed(2) + (s200prev != null ? ' vs ~1mo ago $' + s200prev.toFixed(2) : ''), pts: 15 });
-  c.push({ label: '50-day SMA above 150-day & 200-day', pass: s50 > s150 && s50 > s200, detail: '$' + s50.toFixed(2), pts: 15 });
-  c.push({ label: 'Price above 50-day SMA', pass: price > s50, detail: '$' + price.toFixed(2) + ' vs $' + s50.toFixed(2), pts: 10 });
-  const pctAboveLow = ((price - lo52) / lo52) * 100;
-  c.push({ label: 'At least 30% above 52-week low', pass: pctAboveLow >= 30, detail: pctAboveLow.toFixed(0) + '% above 52wk low ($' + lo52.toFixed(2) + ')', pts: 15 });
-  const pctBelowHigh = ((hi52 - price) / hi52) * 100;
-  c.push({ label: 'Within 25% of 52-week high', pass: pctBelowHigh <= 25, detail: pctBelowHigh.toFixed(0) + '% below 52wk high ($' + hi52.toFixed(2) + ')', pts: 15 });
-  const rsPass = rs != null && rs.diff > 0;
-  c.push({ label: 'Relative strength positive vs SPY (6-mo)', pass: rsPass, detail: rs != null ? 'stock ' + (rs.stockRet >= 0 ? '+' : '') + rs.stockRet.toFixed(0) + '% vs SPY ' + (rs.mktRet >= 0 ? '+' : '') + rs.mktRet.toFixed(0) + '% (' + (rs.diff >= 0 ? '+' : '') + rs.diff.toFixed(0) + 'pp)' : 'n/a', pts: 10 });
+  // 1) Trend / Stage-2 quality (40)
+  let trend = 0;
+  if (s50 != null && s200 != null) {
+    const dist50 = (price - s50) / s50 * 100;
+    const dist200 = (price - s200) / s200 * 100;
+    const slope50 = smaSlopePct(closes, 50, 20);
+    const slope200 = smaSlopePct(closes, 200, 20);
+    const distance = Math.min(15, Math.max(0, (dist50 / 15 * 10) + (dist200 / 20 * 5)));
+    const slope = Math.min(15, Math.max(0, (slope50 / 0.08 * 10) + (slope200 / 0.05 * 5)));
+    trend = distance + slope;
+    if (dist50 > 30) trend -= 10; else if (dist50 > 20) trend -= 5;
+    trend = Math.max(0, Math.min(40, trend));
+  }
+  // 2) Fundamentals (40) — neutral in-browser (no fundamentals available live)
+  const fund = 20;
+  // 3) Volume (10) — neutral (TD daily history here has no reliable intraday vol split)
+  const vol = 5;
+  // 4) Relative strength (10)
+  let rsScore = 5;
+  if (rs != null) rsScore = Math.min(10, Math.max(0, 5 + (rs.diff / 30 * 5)));
+  // 5) Risk/Reward (15) — ATR-ish via recent range
+  let rr = 0, rrRatio = null;
+  if (closes.length > 20) {
+    let rng = 0, cnt = 0;
+    for (let i = closes.length - 14; i < closes.length; i++) { if (i > 0) { rng += Math.abs(closes[i] - closes[i - 1]); cnt++; } }
+    const atr = cnt ? rng / cnt : 0;
+    if (atr > 0) {
+      const stop = price - 2 * atr, risk = price - stop;
+      const target = stage.indexOf('Stage 2') === 0 ? price * 1.30 : (s50 != null ? s50 * 1.25 : price * 1.25);
+      const reward = target - price;
+      if (risk > 0) { rrRatio = reward / risk; rr = rrRatio < 2 ? 0 : Math.min(15, (rrRatio - 2) * 6 + 3); }
+    }
+  }
+  const buyScore = Math.round((trend + fund + vol + rsScore + rr) * 10) / 10;
 
-  const score = c.reduce(function(a, x) { return a + (x.pass ? x.pts : 0); }, 0);
-  const passCount = c.filter(function(x) { return x.pass; }).length;
-  const maxScore = 110;
-  return { criteria: c, score: score, maxScore: maxScore, passCount: passCount, price: price, stage: classifyStage(closes), rs: rs };
+  // bearish SELL score (mirrors Python score_sell, simplified)
+  let sell = 0;
+  if (s50 != null && s200 != null) {
+    if (price < s50) sell += 12;
+    if (price < s200) sell += 16;
+    if (s150 != null && s50 < s150) sell += 6;
+    if (s50 < s200) sell += 6;
+    const sl50 = smaSlopePct(closes, 50, 20), sl200 = smaSlopePct(closes, 200, 20);
+    if (sl50 < 0) sell += Math.min(15, Math.abs(sl50) / 0.08 * 15);
+    if (sl200 < 0) sell += Math.min(10, Math.abs(sl200) / 0.05 * 10);
+    const belowHigh = (hi52 - price) / hi52 * 100;
+    sell += Math.min(12, belowHigh / 50 * 12);
+    if (rs != null && rs.diff < 0) sell += Math.min(15, Math.abs(rs.diff) / 30 * 15);
+    sell = Math.round(Math.min(100, sell) * 10) / 10;
+  }
+
+  return {
+    price: price, stage: stageObj, rs: rs,
+    buyScore: buyScore, sellScore: sell,
+    weights: { trend: Math.round(trend * 10) / 10, fundamentals: fund, volume: vol, relative_strength: Math.round(rsScore * 10) / 10, risk_reward: Math.round(rr * 10) / 10 },
+    rr_ratio: rrRatio != null ? Math.round(rrRatio * 100) / 100 : null,
+    // legacy fields some callers may read
+    score: buyScore, maxScore: 110,
+  };
 }
 
+// Verdict — IDENTICAL thresholds to the Python scan (scan/daily_scan.py analyze()).
 function trendVerdict(result) {
-  // Buy threshold 70/110 AND >=7 of 8 criteria, gated by market regime.
-  const strong = result.score >= 70 && result.passCount >= 7;
+  const buy = result.buyScore != null ? result.buyScore : result.score;
+  const sell = result.sellScore != null ? result.sellScore : 0;
+  const stage = (result.stage && result.stage.stage) ? result.stage.stage : '';
   const marketOk = (typeof MACRO === 'undefined' || !MACRO.loaded) ? true : (MACRO.regime === 'Expansion' || MACRO.regime === 'Late Expansion');
-  let verdict, color;
-  if (strong && marketOk) { verdict = 'BUY CANDIDATE'; color = '#22c55e'; }
-  else if (strong && !marketOk) { verdict = 'QUALIFIES — but market regime says WAIT'; color = '#f59e0b'; }
-  else if (result.score >= 55) { verdict = 'WATCH — close but not confirmed'; color = '#60a5fa'; }
-  else { verdict = 'AVOID — not in a Stage 2 uptrend'; color = '#ef4444'; }
-  return { verdict: verdict, color: color, strong: strong, marketOk: marketOk };
+  let verdict;
+  if (buy >= 75 && stage.indexOf('Stage 2') === 0) verdict = 'BUY';
+  else if (sell >= 55 && stage.indexOf('Stage 4') === 0) verdict = 'SELL';
+  else if (buy >= 55) verdict = 'WATCH';
+  else if (sell >= 45) verdict = 'SELL';
+  else verdict = buy >= 45 ? 'WATCH' : 'NEUTRAL';
+
+  const gated = verdict === 'BUY' && !marketOk;
+  let color;
+  if (verdict === 'BUY') color = gated ? '#f59e0b' : '#22c55e';
+  else if (verdict === 'WATCH') color = '#60a5fa';
+  else if (verdict === 'SELL') color = '#ef4444';
+  else color = '#94a3b8';
+  const label = gated ? 'QUALIFIES — but market regime says WAIT' : verdict;
+  return { verdict: label, rawVerdict: verdict, color: color, marketOk: marketOk, gated: gated };
 }
 
 async function getSpyCloses() {
@@ -6066,33 +6143,27 @@ async function scoreTrendTicker(preferLive) {
   }
 }
 
+// Render the live weighted result through the SAME renderer as the daily scan,
+// so Score It and Daily Scan always agree for the same stock.
 function renderTrendScorecard(ticker, r) {
   const v = trendVerdict(r);
-  const stageColor = r.stage.stage.indexOf('Stage 2') === 0 ? '#22c55e' : r.stage.stage.indexOf('Stage 1') === 0 ? '#60a5fa' : r.stage.stage.indexOf('Stage 4') === 0 ? '#ef4444' : '#f59e0b';
-  let crit = '';
-  r.criteria.forEach(function(x) {
-    crit += '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px">' +
-      '<div><span style="color:' + (x.pass ? 'var(--green)' : 'var(--red)') + ';font-weight:800">' + (x.pass ? '✓' : '✗') + '</span> ' + x.label + '<div style="font-size:9px;color:var(--muted);margin-left:16px">' + x.detail + '</div></div>' +
-      '<div style="font-size:9px;color:var(--muted)">' + (x.pass ? '+' + x.pts : '0') + '/' + x.pts + '</div></div>';
-  });
-  const pct = Math.round(r.score / r.maxScore * 100);
-  const regimeLine = (typeof MACRO !== 'undefined' && MACRO.loaded) ? ('Market regime: <strong>' + MACRO.regime + '</strong> — ' + (v.marketOk ? 'supportive of new longs.' : 'NOT supportive; Minervini only buys when the general market is in an uptrend.')) : 'Market regime: not loaded (open the Cyclical tab to load it).';
-  return '<div class="card">' +
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">' +
-      '<div><span style="font-weight:800;font-size:16px;font-family:monospace">' + ticker + '</span> <span style="font-size:12px;color:var(--muted)">$' + r.price.toFixed(2) + '</span>' +
-      (companyNameFor(ticker, null) ? '<div style="font-size:11px;color:var(--text);margin-top:1px">' + companyNameFor(ticker, null) + '</div>' : '') +
-      '<div style="font-size:11px;font-weight:700;color:' + stageColor + ';margin-top:2px">' + r.stage.stage + '</div></div>' +
-      '<div style="text-align:right"><div style="font-weight:800;font-size:20px;color:' + v.color + '">' + r.score + '<span style="font-size:11px;color:var(--muted)">/' + r.maxScore + '</span></div>' +
-      '<div style="font-size:9px;color:var(--muted)">' + r.passCount + '/8 criteria · ' + pct + '%</div></div>' +
-    '</div>' +
-    '<div style="background:' + v.color + '22;border-left:3px solid ' + v.color + ';padding:8px 10px;border-radius:6px;margin-bottom:10px">' +
-      '<div style="font-weight:800;font-size:12px;color:' + v.color + '">' + v.verdict + '</div>' +
-      '<div style="font-size:10px;color:var(--muted);margin-top:3px">' + r.stage.note + '</div>' +
-    '</div>' +
-    '<div style="font-size:10px;color:var(--muted);margin-bottom:8px;padding:6px 8px;background:var(--card);border-radius:6px">🌐 ' + regimeLine + '</div>' +
-    '<div style="font-weight:700;font-size:11px;margin-bottom:4px">8-Point Trend Template</div>' + crit +
-    '<div style="font-size:9px;color:var(--muted);margin-top:8px">Scoring mirrors the Minervini template (threshold 70/110 and ≥7 of 8). Buy candidates additionally require a supportive market regime. Educational, not financial advice.</div>' +
-  '</div>';
+  const entry = {
+    ticker: ticker,
+    name: companyNameFor(ticker, null) || ticker,
+    price: r.price,
+    stage: (r.stage && r.stage.stage) ? r.stage.stage : 'Unknown',
+    buyScore: r.buyScore,
+    sellScore: r.sellScore,
+    verdict: v.rawVerdict,
+    rs_vs_spy: r.rs != null ? Math.round(r.rs.diff * 10) / 10 : null,
+    rr_ratio: r.rr_ratio != null ? r.rr_ratio : null,
+    weights: r.weights,
+  };
+  const market = (typeof MACRO !== 'undefined' && MACRO.loaded)
+    ? { spy_stage: MACRO.regime, regime_supportive: (MACRO.regime === 'Expansion' || MACRO.regime === 'Late Expansion') }
+    : null;
+  return renderCachedScorecard(entry, market) +
+    '<div style="font-size:9px;color:var(--muted);margin-top:6px">⚡ Live recompute (Twelve Data). Fundamentals use a neutral placeholder here (no fundamentals feed in-browser), so the daily scan — which includes fundamentals — is the more complete read. Educational, not financial advice.</div>';
 }
 
 // Reads the free, server-side daily scan committed by GitHub Actions
