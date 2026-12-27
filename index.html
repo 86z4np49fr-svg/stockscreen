@@ -527,7 +527,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color
 
   <div class="view" id="trendtemplate">
     <div style="font-size:11px;color:var(--muted);margin-bottom:12px;padding:8px 12px;background:rgba(52,211,153,0.08);border-radius:6px;border-left:3px solid var(--accent)">
-      📈 <strong>Minervini Trend Template:</strong> Scores any stock against Mark Minervini's 8-point Stage 2 uptrend template (SMA alignment, distance from 52-week range, relative strength vs SPY), classifies its stage (1 base → 2 advance → 3 top → 4 decline), and gates signals by the overall market regime — in the spirit of RyanJHamby/stock-screener, reimplemented in-browser. Educational, not financial advice.
+      📈 <strong>Minervini Trend Template:</strong> Scores any stock against Mark Minervini's 8-point Stage 2 uptrend template (SMA alignment, distance from 52-week range, relative strength vs SPY), classifies its stage (1 base → 2 advance → 3 top → 4 decline), and gates signals by the overall market regime. Educational, not financial advice.
     </div>
     <div class="row">
       <input type="text" id="trendTicker" placeholder="Enter a ticker for a full scorecard e.g. NVDA" style="max-width:280px">
@@ -5842,8 +5842,8 @@ async function fetchQuoteSafe(symbol) {
 
 
 // ============================================
-// MINERVINI TREND TEMPLATE  (inspired by RyanJHamby/stock-screener)
-// Reimplemented client-side. Scores a stock against Mark Minervini's
+// MINERVINI TREND TEMPLATE
+// Scores a stock against Mark Minervini's
 // 8-point Stage 2 uptrend template, classifies its stage, measures
 // relative strength vs SPY, and gates buy signals by market regime.
 // Price history via Twelve Data (outputsize 420 -> 200d SMA + 52wk range).
@@ -6017,7 +6017,7 @@ function renderCachedScorecard(entry, market) {
     '</div>' +
     (regimeLine ? '<div style="font-size:10px;color:var(--muted);margin-bottom:8px;padding:6px 8px;background:var(--card);border-radius:6px">🌐 ' + regimeLine + '</div>' : '') +
     '<div style="font-weight:700;font-size:11px;margin-bottom:6px">' + (w ? 'Weighted Score Breakdown' : '8-Point Trend Template') + '</div>' + breakdown +
-    '<div style="font-size:9px;color:var(--muted);margin-top:8px">📅 From the free daily scan (no API used). Weighted model adapted from RyanJHamby/stock-screener. Educational, not financial advice.</div>' +
+    '<div style="font-size:9px;color:var(--muted);margin-top:8px">📅 From the free daily scan (no API used). Weighted trend/fundamentals/risk model. Educational, not financial advice.</div>' +
   '</div>';
 }
 
@@ -6184,7 +6184,7 @@ function renderDailyScan(sectorFilter) {
     dailySectionHtml('🟢 TOP BUYS', '#22c55e', buys, 'buyScore', 'weighted buy score /110', gated) +
     dailySectionHtml('🟡 WATCH', '#60a5fa', watch, 'buyScore', 'buy score (near-miss)', gated) +
     dailySectionHtml('🔴 TOP SELLS', '#ef4444', sells, 'sellScore', 'bearish score /100', false) +
-    '<div style="font-size:9px;color:var(--muted);margin-top:8px">Weighted score: trend 40 · fundamentals 40 · risk/reward 15 · relative strength 10 · volume 10 (adapted from RyanJHamby/stock-screener). Click any row for its full breakdown (zero API). Educational, not financial advice.</div>' +
+    '<div style="font-size:9px;color:var(--muted);margin-top:8px">Weighted score: trend 40 · fundamentals 40 · risk/reward 15 · relative strength 10 · volume 10. Click any row for its full breakdown (zero API). Educational, not financial advice.</div>' +
   '</div>';
 
   setTimeout(function() {

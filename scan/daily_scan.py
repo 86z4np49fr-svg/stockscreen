@@ -5,10 +5,10 @@ Daily weighted screening for StockScreen Pro.
 Runs server-side on GitHub Actions (free, no browser rate limits, no CORS,
 no Finnhub/Twelve Data quota). Fetches ~1 year of daily prices + fundamentals
 per ticker from Yahoo Finance via yfinance and scores each with a weighted
-model adapted from RyanJHamby/stock-screener (MIT), then buckets results into
+weighted trend/fundamentals/risk model, then buckets results into
 BUY / WATCH / SELL and writes data/scan-results.json for the web app.
 
-Weighted BUY score (0-110), mirroring Hamby's signal engine:
+Weighted BUY score (0-110):
   - Trend / Stage-2 quality ....... 40  (distance above SMAs + SMA slopes, linear)
   - Fundamentals .................. 40  (revenue growth, EPS growth, margins)
   - Risk / Reward ................. 15  (ATR-based stop vs 30% target)
@@ -143,7 +143,7 @@ def classify_stage(closes):
     return "Stage 3 - Topping"
 
 
-# ---------- weighted BUY score (Hamby-style, 0-110) ----------
+# ---------- weighted BUY score (0-110) ----------
 def score_trend(closes, price):
     """Stage-2 quality: 40 pts max."""
     s50, s200 = sma(closes, 50), sma(closes, 200)
@@ -219,7 +219,7 @@ def score_rs(closes, spy_closes):
     rs = (closes.iloc[-n:].values / spy_closes.iloc[-n:].values)
     rs = pd.Series(rs)
     rs_slope = slope_pct_per_day(rs, 20) / 100.0  # back to raw ratio slope scale
-    # Hamby: 5 + rs_slope*16.67 (his rs_slope is on a ~-0.3..0.3 scale)
+    # Linear RS-slope mapping: 5 + rs_slope*scale, on a ~-0.3..0.3 slope scale
     sc = min(10, max(0, 5 + (rs_slope * 1667)))  # scale factor to match pct slope
     # 6-month relative return for display
     lb = 126
@@ -407,7 +407,7 @@ def main():
             "regime_supportive": bool(market_ok),
         },
         "scoring": {
-            "model": "Weighted (adapted from RyanJHamby/stock-screener)",
+            "model": "Weighted trend/fundamentals/risk",
             "buy_max": 110,
             "components": {"trend": 40, "fundamentals": 40, "risk_reward": 15, "relative_strength": 10, "volume": 10},
         },
