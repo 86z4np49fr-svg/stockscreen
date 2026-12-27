@@ -5967,6 +5967,15 @@ function dailyScanEntry(ticker) {
   return pools.find(function(x) { return x.ticker === ticker; }) || null;
 }
 
+// Resolve a company name: prefer the scan entry's name, else TICKER_DATABASE, else ''.
+function companyNameFor(ticker, entry) {
+  if (entry && entry.name && entry.name !== ticker) return entry.name;
+  const d = (typeof TICKER_DATABASE !== 'undefined') ? TICKER_DATABASE[ticker] : null;
+  if (d && d.n) return d.n;
+  if (entry && entry.name) return entry.name;
+  return '';
+}
+
 // Renders a weighted-score scorecard from a cached daily-scan entry (no API).
 function renderCachedScorecard(entry, market) {
   const stageColor = entry.stage.indexOf('Stage 2') === 0 ? '#22c55e' : entry.stage.indexOf('Stage 1') === 0 ? '#60a5fa' : entry.stage.indexOf('Stage 4') === 0 ? '#ef4444' : '#f59e0b';
@@ -6006,6 +6015,7 @@ function renderCachedScorecard(entry, market) {
   return '<div class="card">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">' +
       '<div><span style="font-weight:800;font-size:16px;font-family:monospace">' + entry.ticker + '</span> <span style="font-size:12px;color:var(--muted)">$' + Number(entry.price).toFixed(2) + '</span>' +
+      (companyNameFor(entry.ticker, entry) ? '<div style="font-size:11px;color:var(--text);margin-top:1px">' + companyNameFor(entry.ticker, entry) + '</div>' : '') +
       '<div style="font-size:11px;font-weight:700;color:' + stageColor + ';margin-top:2px">' + entry.stage + '</div></div>' +
       '<div style="text-align:right">' +
         '<div style="font-weight:800;font-size:20px;color:' + vColor + '">' + (isSell && sellScore != null ? sellScore : buyScore) + '<span style="font-size:11px;color:var(--muted)">/' + (isSell && sellScore != null ? '100' : '110') + '</span></div>' +
@@ -6070,6 +6080,7 @@ function renderTrendScorecard(ticker, r) {
   return '<div class="card">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">' +
       '<div><span style="font-weight:800;font-size:16px;font-family:monospace">' + ticker + '</span> <span style="font-size:12px;color:var(--muted)">$' + r.price.toFixed(2) + '</span>' +
+      (companyNameFor(ticker, null) ? '<div style="font-size:11px;color:var(--text);margin-top:1px">' + companyNameFor(ticker, null) + '</div>' : '') +
       '<div style="font-size:11px;font-weight:700;color:' + stageColor + ';margin-top:2px">' + r.stage.stage + '</div></div>' +
       '<div style="text-align:right"><div style="font-weight:800;font-size:20px;color:' + v.color + '">' + r.score + '<span style="font-size:11px;color:var(--muted)">/' + r.maxScore + '</span></div>' +
       '<div style="font-size:9px;color:var(--muted)">' + r.passCount + '/8 criteria · ' + pct + '%</div></div>' +
@@ -6094,8 +6105,10 @@ function dailySectionHtml(title, titleColor, list, scoreKey, scoreLabel, gated) 
   list.forEach(function(x, idx) {
     const sc = x[scoreKey];
     const w = x.weights || {};
+    const nm = companyNameFor(x.ticker, x);
     rows += '<div class="mover-row" data-daily-ticker="' + x.ticker + '" style="font-size:11px">' +
       '<div><span style="color:var(--muted);font-size:9px">' + (idx + 1) + '.</span> <span style="font-family:monospace;font-weight:800">' + x.ticker + '</span> ' +
+      (nm ? '<span style="font-size:9px;color:var(--text)">' + (nm.length > 22 ? nm.slice(0, 22) + '…' : nm) + '</span> ' : '') +
       '<span style="font-size:9px;color:var(--muted)">' + (x.stage || '').split(' -')[0] + ' · $' + Number(x.price).toFixed(2) + '</span></div>' +
       '<div style="display:flex;gap:8px;align-items:center">' +
         (x.rs_vs_spy != null ? '<span style="font-size:8px;color:var(--muted)">RS ' + (x.rs_vs_spy >= 0 ? '+' : '') + x.rs_vs_spy + '%</span>' : '') +

@@ -307,6 +307,7 @@ def analyze(ticker, df, spy_closes, info):
 
     return {
         "ticker": ticker,
+        "name": (info.get("name") if info else None) or ticker,
         "sector": TICKER_SECTOR.get(ticker, "Other"),
         "price": round(price, 2),
         "stage": stage,
@@ -340,6 +341,7 @@ def fetch_info(ticker):
     try:
         info = yf.Ticker(ticker).info
         return {
+            "name": info.get("longName") or info.get("shortName"),
             "revenueGrowth": info.get("revenueGrowth"),
             "earningsGrowth": info.get("earningsGrowth"),
             "profitMargins": info.get("profitMargins"),
