@@ -6091,6 +6091,132 @@ function companyNameFor(ticker, entry) {
   return '';
 }
 
+// Plain-English explanation of WHY a stock scored the way it did and what
+// the setup implies. Derives everything from the entry's own numbers — no
+// extra data or API. Forward-looking lines are framed as probabilities, not
+// predictions (honest about uncertainty).
+function scorecardExplanation(entry, market) {
+  const w = entry.weights;
+  if (!w) return '';  // legacy 8-criteria entries: skip narrative
+  const stage = entry.stage || '';
+  const isStage2 = stage.indexOf('Stage 2') === 0;
+  const isStage4 = stage.indexOf('Stage 4') === 0;
+  const isStage1 = stage.indexOf('Stage 1') === 0;
+  const isStage3 = stage.indexOf('Stage 3') === 0;
+  const buy = (entry.buyScore != null) ? entry.buyScore : entry.score;
+  const sell = entry.sellScore;
+  const verdict = entry.verdict;
+  const isSell = verdict === 'SELL' || verdict === 'AVOID';
+  const marketOk = market ? market.regime_supportive !== false : true;
+  const gated = (verdict === 'BUY' || verdict === 'BUY CANDIDATE') && !marketOk;
+  const rs = entry.rs_vs_spy;       // % vs SPY, 6mo (can be null)
+  const rr = entry.rr_ratio;        // reward:risk ratio (can be null)
+  const nm = companyNameFor(entry.ticker, entry) || entry.ticker;
+
+  // --- per-component plain-English readings (tied to the actual value) ---
+  function trendRead() {
+    if (isStage2 && w.trend >= 30) return 'Price is in a clean, confirmed uptrend — trading above its rising 50-, 150- and 200-day moving averages, which are stacked in the healthy order. This is the textbook "Stage 2 advance" that strong winners spend most of their gains in.';
+    if (isStage2) return 'Price is in a Stage 2 uptrend (above its key moving averages), but the structure isn\'t pristine — it may be extended from, or close to, a moving average, so the trend quality is good rather than perfect.';
+    if (isStage4) return 'Price is in a Stage 4 decline — below falling moving averages. This is the opposite of what you want for a long; the path of least resistance is down.';
+    if (isStage1) return 'Price is in a Stage 1 base — flat, building a floor after a prior decline. Not yet trending up; it needs to break out before an uptrend is confirmed.';
+    if (isStage3) return 'Price is in a Stage 3 top — the prior uptrend is stalling and rolling over. Momentum is fading, so trend quality is deteriorating.';
+    return 'The trend is mixed — no clean up- or down-trend is in place yet.';
+  }
+  function fundRead() {
+    if (entry.fundReal === false) return 'Fundamentals could not be sourced for this name, so this component is a neutral placeholder — treat the fundamentals piece of the score as unknown, not strong.';
+    if (w.fundamentals >= 32) return 'Fundamentals are strong — revenue and earnings are growing and margins are healthy, which is the fuel that sustains big price moves.';
+    if (w.fundamentals >= 24) return 'Fundamentals are solid — growth and profitability are respectable, supportive of the price trend.';
+    if (w.fundamentals >= 16) return 'Fundamentals are mixed — some growth, but not uniformly strong; the move is leaning more on price action than on business momentum.';
+    return 'Fundamentals are weak — growth and/or margins are soft, so any rally is running ahead of the business.';
+  }
+  function rrRead() {
+    const ratioTxt = (rr != null) ? ' The reward-to-risk from here is about ' + rr + ':1 (potential upside to the next resistance vs. downside to logical support).' : '';
+    if (w.risk_reward >= 12) return 'The entry point is favorable — price sits close to support with room to run before the next resistance, so the risk-to-reward is attractive.' + ratioTxt;
+    if (w.risk_reward >= 9) return 'The risk-to-reward is acceptable — a reasonable setup, though not a pounding-the-table entry.' + ratioTxt;
+    return 'The risk-to-reward is poor right now — price is extended from support, so a new entry risks buying near-term risk.' + ratioTxt;
+  }
+  function rsRead() {
+    const vsTxt = (rs != null) ? (rs >= 0 ? ' It has outperformed the S&P 500 by about ' + rs + '% over the last 6 months.' : ' It has lagged the S&P 500 by about ' + Math.abs(rs) + '% over the last 6 months.') : '';
+    if (w.relative_strength >= 8) return 'It is a relative-strength leader — stronger than the broad market, which is exactly where institutional money tends to concentrate.' + vsTxt;
+    if (w.relative_strength >= 6) return 'It is roughly in line with the market — neither leading nor lagging meaningfully.' + vsTxt;
+    return 'It is lagging the broad market — a laggard, which is a headwind for a long.' + vsTxt;
+  }
+  function volRead() {
+    if (entry.volReal === false) return 'Volume behavior isn\'t evaluated on this live recompute (no reliable intraday volume split in-browser), so this component is neutral — see the daily scan for the real read.';
+    if (w.volume >= 8) return 'Volume confirms the move — up-days are trading on heavier volume than down-days, the signature of accumulation (buyers in control).';
+    if (w.volume >= 5) return 'Volume is neutral — no clear accumulation or distribution signal.';
+    return 'Volume is a warning — down-days are heavier than up-days, a sign of distribution (sellers in control).';
+  }
+
+  // --- verdict reasoning ---
+  let why;
+  if (gated) {
+    why = '<strong>' + nm + ' qualifies as a buy on its own merits, but the broader market regime is not supportive right now</strong>, so it\'s flagged WAIT. Strong stocks still get dragged down in weak markets — the odds of a new long working improve materially once the market turns back up. The setup is worth watching, not chasing today.';
+  } else if (verdict === 'BUY' || verdict === 'BUY CANDIDATE') {
+    why = '<strong>' + nm + ' is a BUY because the pieces line up:</strong> a confirmed Stage 2 uptrend (score ' + buy + '/110 clears the 75 buy threshold) with the strongest contributions from ' + topComponents(w) + '. In plain terms, a healthy chart, a stock leading the market, and a sensible entry point are occurring together — the combination that precedes the best moves.';
+  } else if (isSell) {
+    why = '<strong>' + nm + ' is a SELL/AVOID</strong> — the bearish score (' + (sell != null ? sell : '—') + '/100) and ' + (isStage4 ? 'a Stage 4 downtrend' : 'deteriorating structure') + ' mean price is broken or breaking down. For a holder that\'s an exit signal; for a buyer it\'s a "don\'t catch the falling knife" warning.';
+  } else {
+    // WATCH / NEUTRAL
+    why = '<strong>' + nm + ' is a WATCH, not a buy yet</strong> (score ' + buy + '/110 — below the 75 needed for a clean buy). ' + whatsMissing(w, isStage2) + ' It goes on the watchlist until it earns a trigger, rather than being bought here.';
+  }
+
+  // --- forward-looking (honest, probabilistic) ---
+  let outlook;
+  if (verdict === 'BUY' || verdict === 'BUY CANDIDATE') {
+    outlook = 'Stage 2 uptrends tend to persist until proven otherwise, so the setup favors continuation <em>as long as</em> it holds above its rising moving averages on supportive volume. The setup is invalidated if it breaks below support or its moving averages roll over — that would be the signal to step aside. This is a probability-weighted edge, not a guarantee.';
+  } else if (isSell) {
+    outlook = 'Downtrends also tend to persist — risk stays to the downside until the stock stops making lower lows and builds a new base (a Stage 1 → Stage 2 transition). Until then, bounces are more likely to be sold than to mark a bottom.';
+  } else if (gated) {
+    outlook = 'If the market regime flips back to supportive while this chart stays intact, it becomes a cleaner buy candidate. Watch for the market to firm up and for the stock to hold its base.';
+  } else {
+    outlook = 'The trigger to watch for is a breakout above the stock\'s recent resistance on above-average volume (which would push the trend/volume scores up and often flip it to a buy). Absent that, it can keep basing or fade — waiting for the trigger keeps you out of a stock that hasn\'t proven itself.';
+  }
+
+  const row = function(label, body) {
+    return '<div style="margin-bottom:7px"><div style="font-size:10px;font-weight:700;color:var(--text);margin-bottom:1px">' + label + '</div><div style="font-size:10px;color:var(--muted);line-height:1.5">' + body + '</div></div>';
+  };
+
+  return '<details style="margin:10px 0;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0" open>' +
+    '<summary style="cursor:pointer;padding:9px 11px;font-size:11px;font-weight:800;color:var(--text);list-style:none">💡 Why this verdict — and what it implies</summary>' +
+    '<div style="padding:2px 11px 11px 11px">' +
+      '<div style="font-size:11px;color:var(--text);line-height:1.55;margin-bottom:9px">' + why + '</div>' +
+      '<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px">What the history says</div>' +
+      row('Trend &amp; stage', trendRead()) +
+      row('Fundamentals', fundRead()) +
+      row('Relative strength', rsRead()) +
+      row('Entry / risk-reward', rrRead()) +
+      row('Volume', volRead()) +
+      '<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin:9px 0 5px">What the setup implies next</div>' +
+      '<div style="font-size:10px;color:var(--muted);line-height:1.55">' + outlook + '</div>' +
+      '<div style="font-size:9px;color:var(--muted);margin-top:9px;font-style:italic">This explains the signals in the score above; it is not a forecast or financial advice. Markets can and do invalidate any setup.</div>' +
+    '</div></details>';
+}
+
+// Name the 1-2 highest-contribution components (as % of their max) for the BUY rationale.
+function topComponents(w) {
+  const arr = [
+    ['its trend/stage quality', w.trend / 40],
+    ['its fundamentals', w.fundamentals / 40],
+    ['its risk-reward setup', w.risk_reward / 15],
+    ['its relative strength', w.relative_strength / 10],
+    ['its volume behavior', w.volume / 10],
+  ].sort(function(a, b) { return b[1] - a[1]; });
+  return arr[0][0] + ' and ' + arr[1][0];
+}
+
+// Describe what's holding a WATCH back from being a buy.
+function whatsMissing(w, isStage2) {
+  const gaps = [];
+  if (!isStage2) gaps.push('it isn\'t in a confirmed Stage 2 uptrend yet');
+  if (w.trend < 28) gaps.push('the trend structure is still developing');
+  if (w.relative_strength < 6) gaps.push('it isn\'t leading the market');
+  if (w.risk_reward < 9) gaps.push('the entry point here is not low-risk');
+  if (w.fundamentals < 20) gaps.push('fundamentals are soft');
+  if (!gaps.length) return 'It\'s close, but the overall score hasn\'t cleared the buy bar.';
+  return 'What\'s missing: ' + gaps.slice(0, 3).join('; ') + '.';
+}
+
 // Renders a weighted-score scorecard from a cached daily-scan entry (no API).
 function renderCachedScorecard(entry, market) {
   const stageColor = entry.stage.indexOf('Stage 2') === 0 ? '#22c55e' : entry.stage.indexOf('Stage 1') === 0 ? '#60a5fa' : entry.stage.indexOf('Stage 4') === 0 ? '#ef4444' : '#f59e0b';
@@ -6144,6 +6270,7 @@ function renderCachedScorecard(entry, market) {
       (entry.fundPartial === true ? '<div style="font-size:10px;color:#f59e0b;background:rgba(245,158,11,0.10);border-left:3px solid #f59e0b;padding:6px 8px;border-radius:6px;margin-bottom:8px">◐ Some fundamentals were unavailable — this component is partially estimated.</div>' : '')) +
     (regimeLine ? '<div style="font-size:10px;color:var(--muted);margin-bottom:8px;padding:6px 8px;background:var(--card);border-radius:6px">🌐 ' + regimeLine + '</div>' : '') +
     '<div style="font-weight:700;font-size:11px;margin-bottom:6px">' + (w ? 'Weighted Score Breakdown' : '8-Point Trend Template') + '</div>' + breakdown +
+    scorecardExplanation(entry, market) +
     '<div style="font-size:9px;color:var(--muted);margin-top:8px">📅 From the free daily scan (no API used). Weighted trend/fundamentals/risk model. Educational, not financial advice.</div>' +
   '</div>';
 }
