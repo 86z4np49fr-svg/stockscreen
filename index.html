@@ -1120,7 +1120,7 @@ document.getElementById('tab-news').addEventListener('click', () => switchTab('n
 document.getElementById('tab-cyclical').addEventListener('click', () => { switchTab('cyclical'); showCyclicalScanner(); });
 document.getElementById('tab-autosignals').addEventListener('click', () => { switchTab('autosignals'); renderAutoSignals(); });
 document.getElementById('tab-opttracker').addEventListener('click', () => { switchTab('opttracker'); renderOptTracker(); });
-document.getElementById('tab-trendtemplate').addEventListener('click', () => switchTab('trendtemplate'));
+document.getElementById('tab-trendtemplate').addEventListener('click', () => { switchTab('trendtemplate'); if (!trendDailyCache) loadDailyScan(); });
 
 function switchTab(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -5957,21 +5957,77 @@ async function getSpyCloses() {
   return spy.closes;
 }
 
-async function scoreTrendTicker() {
+// Cache of the latest daily-scan JSON (per-ticker full scorecards), so the
+// single-ticker view and row clicks cost ZERO Twelve Data API calls.
+let trendDailyCache = null;
+
+function dailyScanEntry(ticker) {
+  if (!trendDailyCache || !Array.isArray(trendDailyCache.results)) return null;
+  return trendDailyCache.results.find(function(x) { return x.ticker === ticker; }) || null;
+}
+
+// Renders a scorecard from a cached daily-scan entry (no API calls).
+function renderCachedScorecard(entry, market) {
+  const stageColor = entry.stage.indexOf('Stage 2') === 0 ? '#22c55e' : entry.stage.indexOf('Stage 1') === 0 ? '#60a5fa' : entry.stage.indexOf('Stage 4') === 0 ? '#ef4444' : '#f59e0b';
+  const vColor = entry.verdict === 'BUY CANDIDATE' ? '#22c55e' : entry.verdict === 'WATCH' ? '#60a5fa' : '#ef4444';
+  const marketOk = market ? market.regime_supportive !== false : true;
+  const gated = entry.verdict === 'BUY CANDIDATE' && !marketOk;
+  let crit = '';
+  (entry.criteria || []).forEach(function(x) {
+    crit += '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px">' +
+      '<div><span style="color:' + (x.pass ? 'var(--green)' : 'var(--red)') + ';font-weight:800">' + (x.pass ? '✓' : '✗') + '</span> ' + x.label + '</div>' +
+      '<div style="font-size:9px;color:var(--muted)">' + (x.pass ? '+' + x.pts : '0') + '/' + x.pts + '</div></div>';
+  });
+  const pct = Math.round(entry.score / (entry.maxScore || 110) * 100);
+  const regimeLine = market ? ('Market regime: <strong>SPY ' + (market.spy_stage || '?') + '</strong> — ' + (marketOk ? 'supportive of new longs.' : 'NOT supportive; Minervini only buys when the general market is in an uptrend.')) : '';
+  return '<div class="card">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">' +
+      '<div><span style="font-weight:800;font-size:16px;font-family:monospace">' + entry.ticker + '</span> <span style="font-size:12px;color:var(--muted)">$' + Number(entry.price).toFixed(2) + '</span>' +
+      '<div style="font-size:11px;font-weight:700;color:' + stageColor + ';margin-top:2px">' + entry.stage + '</div></div>' +
+      '<div style="text-align:right"><div style="font-weight:800;font-size:20px;color:' + vColor + '">' + entry.score + '<span style="font-size:11px;color:var(--muted)">/' + (entry.maxScore || 110) + '</span></div>' +
+      '<div style="font-size:9px;color:var(--muted)">' + entry.passCount + '/8 criteria · ' + pct + '%</div></div>' +
+    '</div>' +
+    '<div style="background:' + (gated ? '#f59e0b' : vColor) + '22;border-left:3px solid ' + (gated ? '#f59e0b' : vColor) + ';padding:8px 10px;border-radius:6px;margin-bottom:10px">' +
+      '<div style="font-weight:800;font-size:12px;color:' + (gated ? '#f59e0b' : vColor) + '">' + (gated ? 'QUALIFIES — but market regime says WAIT' : entry.verdict) + '</div>' +
+    '</div>' +
+    (regimeLine ? '<div style="font-size:10px;color:var(--muted);margin-bottom:8px;padding:6px 8px;background:var(--card);border-radius:6px">🌐 ' + regimeLine + '</div>' : '') +
+    '<div style="font-weight:700;font-size:11px;margin-bottom:4px">8-Point Trend Template</div>' + crit +
+    '<div style="font-size:9px;color:var(--muted);margin-top:8px">📅 From the free daily scan (no API used). For a real-time recompute, clear the ticker and re-type it after the daily data is older than you\'d like. Educational, not financial advice.</div>' +
+  '</div>';
+}
+
+async function scoreTrendTicker(preferLive) {
   const input = document.getElementById('trendTicker');
   const out = document.getElementById('trendOutput');
   if (!input || !out) return;
   const ticker = (input.value || '').toUpperCase().trim();
   if (!/^[A-Z]{1,5}$/.test(ticker)) { out.innerHTML = '<div class="empty">Enter a valid ticker (e.g. NVDA).</div>'; return; }
-  out.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;font-size:12px">Fetching 200-day history for ' + ticker + ' and SPY…</div>';
 
+  // Prefer the free cached daily-scan scorecard when available (zero API cost).
+  if (!preferLive) {
+    const cached = dailyScanEntry(ticker);
+    if (cached && cached.criteria) {
+      out.innerHTML = renderCachedScorecard(cached, trendDailyCache.market) +
+        '<div style="margin-top:8px"><button class="btn btn-ghost" id="trendLiveBtn" style="padding:6px 10px;font-size:10px">🔄 Recompute live (uses 1-2 Twelve Data calls)</button></div>';
+      setTimeout(function() { var b = document.getElementById('trendLiveBtn'); if (b) b.addEventListener('click', function() { scoreTrendTicker(true); }); }, 0);
+      return;
+    }
+  }
+
+  out.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;font-size:12px">Fetching 200-day history for ' + ticker + ' and SPY…</div>';
   try {
     const spyCloses = await getSpyCloses();
     const data = await tdDailyCloses(ticker);
     const result = trendTemplate(data, spyCloses);
     out.innerHTML = renderTrendScorecard(ticker, result);
   } catch (e) {
-    out.innerHTML = '<div class="card"><div style="color:var(--red);font-weight:700;margin-bottom:8px">❌ ' + ticker + ': ' + e.message + '</div><div style="font-size:11px;color:var(--muted)">Twelve Data free tier allows ~8 calls/min and 800/day. A scorecard uses 2 calls (SPY is cached after the first). If you hit the limit, wait a minute.</div></div>';
+    // If live fails (e.g. rate limit) but we have cached data, fall back to it.
+    const cached = dailyScanEntry(ticker);
+    if (cached && cached.criteria) {
+      out.innerHTML = '<div style="font-size:10px;color:#f59e0b;margin-bottom:6px">⚠ Live fetch failed (' + e.message + ') — showing the free daily-scan result instead.</div>' + renderCachedScorecard(cached, trendDailyCache.market);
+    } else {
+      out.innerHTML = '<div class="card"><div style="color:var(--red);font-weight:700;margin-bottom:8px">❌ ' + ticker + ': ' + e.message + '</div><div style="font-size:11px;color:var(--muted)">Twelve Data free tier allows ~8 calls/min and 800/day. Tip: use the <b>📅 Daily Scan (free)</b> button — it costs no API calls and covers the scanned universe. If you hit the limit, wait a minute.</div></div>';
+    }
   }
 }
 
@@ -6014,6 +6070,7 @@ async function loadDailyScan() {
     const r = await fetch('data/scan-results.json?t=' + Date.now());
     if (r.ok) data = await r.json();
   } catch (e) {}
+  if (data && Array.isArray(data.results)) trendDailyCache = data;  // cache for zero-API scorecards
   if (!data || !Array.isArray(data.results) || data.results.length === 0) {
     out.innerHTML = '<div class="card"><div style="font-weight:700;margin-bottom:6px">📅 Daily scan not available yet</div><div style="font-size:11px;color:var(--muted);line-height:1.7">This reads <code>data/scan-results.json</code>, produced free each weekday by the GitHub Actions workflow (no API quota used). It will appear after the first scan runs — trigger it manually from your repo\'s <b>Actions → Daily Trend Scan → Run workflow</b>, or wait for the 7:30am ET schedule. Meanwhile, the live single-ticker scorecard above works now.</div></div>';
     return;
@@ -6056,6 +6113,12 @@ async function loadDailyScan() {
 async function scanTrendWatchlist() {
   const out = document.getElementById('trendOutput');
   if (!out || trendScanRunning) return;
+  // This live scan uses ~15 Twelve Data calls and can hit the 8/min free-tier
+  // limit. The free Daily Scan covers 50 names with zero API cost — steer there.
+  if (!confirm('Live Watchlist Scan uses ~' + TREND_UNIVERSE.length + ' Twelve Data API calls and may hit the free-tier rate limit (8/min).\n\nThe "📅 Daily Scan (free)" button covers 50 stocks with NO API usage. Run the live scan anyway?')) {
+    loadDailyScan();
+    return;
+  }
   trendScanRunning = true;
   out.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Scanning ' + TREND_UNIVERSE.length + ' leaders… (throttled for Twelve Data free tier, ~1.5s each)</div>';
   const results = [];
