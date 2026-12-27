@@ -6124,20 +6124,63 @@ async function loadDailyScan() {
     return;
   }
 
+  renderDailyScan('all');
+}
+
+let dailyFilterSector = 'all';
+
+function renderDailyScan(sectorFilter) {
+  const out = document.getElementById('trendOutput');
+  const data = trendDailyCache;
+  if (!out || !data) return;
+  dailyFilterSector = sectorFilter || 'all';
+
   const m = data.market || {};
   const regimeColor = m.regime_supportive ? 'var(--green)' : 'var(--red)';
   const gen = data.generated_at ? new Date(data.generated_at).toLocaleString() : 'unknown';
   const gated = m.regime_supportive === false;
 
   // Support both the new bucketed shape and the old flat shape.
-  const buys = data.buys || (data.results || []).filter(function(x){ return (x.verdict||'').indexOf('BUY') === 0; });
-  const watch = data.watch || (data.results || []).filter(function(x){ return x.verdict === 'WATCH'; });
-  const sells = data.sells || (data.results || []).filter(function(x){ return x.verdict === 'AVOID' || x.verdict === 'SELL'; });
+  let buys = data.buys || (data.results || []).filter(function(x){ return (x.verdict||'').indexOf('BUY') === 0; });
+  let watch = data.watch || (data.results || []).filter(function(x){ return x.verdict === 'WATCH'; });
+  let sells = data.sells || (data.results || []).filter(function(x){ return x.verdict === 'AVOID' || x.verdict === 'SELL'; });
   const scanned = (data.counts && data.counts.scanned) || data.scanned || 0;
+
+  // Sector filter
+  if (dailyFilterSector !== 'all') {
+    const f = function(x){ return (x.sector || 'Other') === dailyFilterSector; };
+    buys = buys.filter(f); watch = watch.filter(f); sells = sells.filter(f);
+  }
+
+  // Sector dropdown (from the sector summary, or derived)
+  let sectorNames = [];
+  if (Array.isArray(data.sectors)) sectorNames = data.sectors.map(function(s){ return s.sector; });
+  else {
+    const seen = {}; [].concat(data.buys||[], data.watch||[], data.sells||[]).forEach(function(x){ if(x.sector) seen[x.sector]=1; });
+    sectorNames = Object.keys(seen).sort();
+  }
+  let sectorOpts = '<option value="all">All sectors</option>';
+  sectorNames.forEach(function(s){ sectorOpts += '<option value="' + s + '"' + (s === dailyFilterSector ? ' selected' : '') + '>' + s + '</option>'; });
+
+  // Sector summary strip (avg weighted buy score per sector — ties to macro rotation)
+  let sectorStrip = '';
+  if (Array.isArray(data.sectors) && dailyFilterSector === 'all') {
+    sectorStrip = '<div style="font-weight:700;font-size:11px;margin:4px 0 6px">🧭 Sector strength (avg weighted buy score)</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px">';
+    data.sectors.forEach(function(s){
+      const col = s.avg_buy >= 60 ? '#22c55e' : s.avg_buy >= 45 ? '#60a5fa' : '#ef4444';
+      sectorStrip += '<div class="mover-row" data-sector-pick="' + s.sector + '" style="min-width:120px;flex-shrink:0;border:1px solid var(--border);border-radius:8px;padding:6px 8px;display:block;cursor:pointer">' +
+        '<div style="font-size:9px;color:var(--muted)">' + s.sector + '</div>' +
+        '<div style="font-weight:800;font-size:14px;color:' + col + '">' + s.avg_buy + '</div>' +
+        '<div style="font-size:8px;color:var(--muted)">' + s.buys + ' buys · ' + s.sells + ' sells · top ' + s.top_ticker + '</div></div>';
+    });
+    sectorStrip += '</div>';
+  }
 
   out.innerHTML = '<div class="card">' +
     '<div class="card-title">📅 Daily Weighted Scan — free, server-side (no API usage)</div>' +
-    '<div style="font-size:10px;color:var(--muted);margin-bottom:10px">Generated ' + gen + ' · ' + scanned + ' stocks · Market: <span style="color:' + regimeColor + ';font-weight:700">SPY ' + (m.spy_stage || '?') + '</span>, breadth ' + (m.breadth_pct_stage2 != null ? m.breadth_pct_stage2 + '% Stage 2' : 'n/a') + (m.regime_supportive ? ' — supportive of new longs' : ' — NOT supportive (buys flagged WAIT)') + '</div>' +
+    '<div style="font-size:10px;color:var(--muted);margin-bottom:8px">Generated ' + gen + ' · ' + scanned + ' stocks · Market: <span style="color:' + regimeColor + ';font-weight:700">SPY ' + (m.spy_stage || '?') + '</span>, breadth ' + (m.breadth_pct_stage2 != null ? m.breadth_pct_stage2 + '% Stage 2' : 'n/a') + (m.regime_supportive ? ' — supportive of new longs' : ' — NOT supportive (buys flagged WAIT)') + '</div>' +
+    '<select id="dailySectorSelect" style="width:100%;padding:6px;font-size:10px;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:6px;margin-bottom:10px">' + sectorOpts + '</select>' +
+    sectorStrip +
     dailySectionHtml('🟢 TOP BUYS', '#22c55e', buys, 'buyScore', 'weighted buy score /110', gated) +
     dailySectionHtml('🟡 WATCH', '#60a5fa', watch, 'buyScore', 'buy score (near-miss)', gated) +
     dailySectionHtml('🔴 TOP SELLS', '#ef4444', sells, 'sellScore', 'bearish score /100', false) +
@@ -6145,6 +6188,11 @@ async function loadDailyScan() {
   '</div>';
 
   setTimeout(function() {
+    const sel = document.getElementById('dailySectorSelect');
+    if (sel) sel.addEventListener('change', function(){ renderDailyScan(this.value); });
+    document.querySelectorAll('[data-sector-pick]').forEach(function(el){
+      el.addEventListener('click', function(){ renderDailyScan(this.getAttribute('data-sector-pick')); });
+    });
     document.querySelectorAll('[data-daily-ticker]').forEach(function(el) {
       el.addEventListener('click', function() {
         const t = this.getAttribute('data-daily-ticker');

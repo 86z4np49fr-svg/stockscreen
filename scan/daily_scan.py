@@ -28,37 +28,68 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-# ~300 liquid US names across sectors. Server-side = no quota, so this is cheap.
-UNIVERSE = [
-    # Mega / large cap tech & comm
-    "AAPL","MSFT","NVDA","GOOGL","GOOG","AMZN","META","AVGO","ORCL","ADBE","CRM","AMD","INTC","QCOM","TXN",
-    "CSCO","IBM","NOW","INTU","AMAT","MU","LRCX","KLAC","SNPS","CDNS","ADI","MRVL","NXPI","MCHP","ON",
-    "PLTR","SNOW","NET","DDOG","CRWD","ZS","PANW","FTNT","WDAY","TEAM","HUBS","MDB","ANET","SMCI","DELL",
-    "NFLX","DIS","CMCSA","T","VZ","TMUS","CHTR","EA","TTWO","ROKU","SPOT","UBER","LYFT","ABNB","DASH",
-    # Financials
-    "JPM","BAC","WFC","C","GS","MS","SCHW","BLK","SPGI","AXP","V","MA","PYPL","COF","USB","PNC","TFC",
-    "CB","MMC","AON","ICE","CME","MCO","PGR","TRV","AIG","MET","PRU","ALL","AFL",
-    # Healthcare
-    "LLY","UNH","JNJ","ABBV","MRK","TMO","ABT","DHR","PFE","AMGN","ISRG","SYK","BSX","MDT","GILD","VRTX",
-    "REGN","CI","CVS","HUM","ELV","ZTS","BDX","HCA","MCK","CNC","MRNA","BIIB","IQV","IDXX","DXCM","A",
-    # Consumer
-    "WMT","COST","HD","LOW","TGT","PG","KO","PEP","MCD","SBUX","NKE","LULU","TJX","ROST","DG","DLTR",
-    "CL","KMB","MDLZ","MO","PM","KHC","GIS","HSY","KDP","MNST","EL","CMG","YUM","DPZ","ORLY","AZO",
-    "BKNG","MAR","HLT","RCL","CCL","F","GM","APTV","DHI","LEN","NVR","PHM","GRMN","WHR",
-    # Industrials / materials / energy
-    "CAT","DE","HON","GE","BA","LMT","RTX","NOC","GD","UNP","UPS","FDX","CSX","NSC","EMR","ETN","ITW",
-    "PH","ROK","CMI","PCAR","GWW","FAST","PAYX","ADP","WM","RSG","MMM","DOW","DD","LIN","APD","SHW",
-    "ECL","NEM","FCX","NUE","STLD","VMC","MLM","XOM","CVX","COP","SLB","EOG","MPC","PSX","VLO","OXY",
-    "WMB","KMI","OKE","HES","DVN","FANG","HAL","BKR",
-    # Utilities / REITs
-    "NEE","DUK","SO","D","AEP","EXC","SRE","XEL","ED","PEG","AEE","WEC","ES","PCG","AVA","OGS","NWN",
-    "AMT","PLD","EQIX","CCI","PSA","O","SPG","WELL","DLR","SBAC","VICI","AVB","EQR","IRT","UMH","SBRA",
-    # Small/mid-cap momentum & Russell names
-    "BOOT","SCVL","HIBB","AAON","WERN","MLI","HOMB","WAFD","PFS","SUPN","OMI","ICUI","CALX","PRGS","SPSC",
-    "SM","CRGY","REPX","SXT","KWR","ASH","SHEN","CCOI","TDS","COIN","MSTR","SOFI","RIVN","LCID","AFRM",
-    "CVNA","DKNG","RBLX","U","PINS","SNAP","HOOD","TOST","SHOP","SE","MELI","GLOB",
-]
-UNIVERSE = sorted(set(UNIVERSE))
+# ~450 liquid US names grouped by sector. Each ticker carries its sector so the
+# app can group/filter Buy/Watch/Sell by sector. Server-side = no quota.
+SECTOR_MAP = {
+    "Technology": [
+        "AAPL","MSFT","NVDA","AVGO","ORCL","ADBE","CRM","AMD","INTC","QCOM","TXN","CSCO","IBM","NOW","INTU",
+        "AMAT","MU","LRCX","KLAC","SNPS","CDNS","ADI","MRVL","NXPI","MCHP","ON","PLTR","SNOW","NET","DDOG",
+        "CRWD","ZS","PANW","FTNT","WDAY","TEAM","HUBS","MDB","ANET","SMCI","DELL","HPQ","HPE","WDC","STX",
+        "GLW","KEYS","TEL","APH","CDW","GRMN","PATH","S","GTLB","ESTC","CFLT","FSLY","AKAM","CALX","PRGS","SPSC",
+    ],
+    "Communication Services": [
+        "GOOGL","GOOG","META","NFLX","DIS","CMCSA","T","VZ","TMUS","CHTR","EA","TTWO","ROKU","SPOT","OMC",
+        "IPG","WBD","PARA","FOXA","LYV","MTCH","PINS","SNAP","SHEN","CCOI","TDS","NYT",
+    ],
+    "Consumer Discretionary": [
+        "AMZN","TSLA","HD","LOW","MCD","SBUX","NKE","LULU","TJX","ROST","DG","DLTR","CMG","YUM","DPZ","ORLY",
+        "AZO","BKNG","MAR","HLT","RCL","CCL","NCLH","F","GM","APTV","DHI","LEN","NVR","PHM","WHR","UBER","LYFT",
+        "ABNB","DASH","EBAY","ETSY","W","RH","BBY","ULTA","DKS","BBWI","BOOT","SCVL","HIBB","CVNA","DKNG","RBLX",
+        "TOST","SHOP","SE","MELI","GLOB","AFRM","HOOD","U",
+    ],
+    "Consumer Staples": [
+        "WMT","COST","PG","KO","PEP","CL","KMB","MDLZ","MO","PM","KHC","GIS","HSY","KDP","MNST","EL","TGT",
+        "SYY","ADM","KR","STZ","TSN","HRL","K","CAG","CHD","CLX","MKC","SJM",
+    ],
+    "Healthcare": [
+        "LLY","UNH","JNJ","ABBV","MRK","TMO","ABT","DHR","PFE","AMGN","ISRG","SYK","BSX","MDT","GILD","VRTX",
+        "REGN","CI","CVS","HUM","ELV","ZTS","BDX","HCA","MCK","CNC","MRNA","BIIB","IQV","IDXX","DXCM","A",
+        "EW","RMD","WST","ALGN","MTD","STE","COO","BAX","ZBH","HOLX","PODD","OMI","ICUI","SUPN","CAH","COR",
+    ],
+    "Financials": [
+        "JPM","BAC","WFC","C","GS","MS","SCHW","BLK","SPGI","AXP","V","MA","PYPL","COF","USB","PNC","TFC",
+        "CB","MMC","AON","ICE","CME","MCO","PGR","TRV","AIG","MET","PRU","ALL","AFL","BK","STT","FITB","HBAN",
+        "RF","CFG","KEY","MTB","NTRS","DFS","SYF","FIS","FISV","GPN","HOMB","WAFD","PFS","SOFI","COIN",
+    ],
+    "Industrials": [
+        "CAT","DE","HON","GE","BA","LMT","RTX","NOC","GD","UNP","UPS","FDX","CSX","NSC","EMR","ETN","ITW",
+        "PH","ROK","CMI","PCAR","GWW","FAST","PAYX","ADP","WM","RSG","MMM","LHX","TDG","CARR","OTIS","JCI",
+        "AME","ROP","DOV","IR","XYL","FTV","URI","PWR","WERN","MLI","AAON",
+    ],
+    "Energy": [
+        "XOM","CVX","COP","SLB","EOG","MPC","PSX","VLO","OXY","WMB","KMI","OKE","HES","DVN","FANG","HAL","BKR",
+        "CTRA","MRO","APA","EQT","TRGP","LNG","SM","CRGY","REPX",
+    ],
+    "Materials": [
+        "LIN","APD","SHW","ECL","NEM","FCX","NUE","STLD","VMC","MLM","DOW","DD","PPG","IFF","ALB","CE","CF",
+        "MOS","FMC","SXT","KWR","ASH",
+    ],
+    "Utilities": [
+        "NEE","DUK","SO","D","AEP","EXC","SRE","XEL","ED","PEG","AEE","WEC","ES","PCG","DTE","PPL","FE","EIX",
+        "CMS","CNP","ATO","LNT","NI","AVA","OGS","NWN",
+    ],
+    "Real Estate": [
+        "AMT","PLD","EQIX","CCI","PSA","O","SPG","WELL","DLR","SBAC","VICI","AVB","EQR","EXR","INVH","MAA",
+        "ESS","KIM","UDR","CPT","IRT","UMH","SBRA",
+    ],
+}
+
+# Flat {ticker: sector} lookup and the universe list.
+TICKER_SECTOR = {}
+for _sec, _tickers in SECTOR_MAP.items():
+    for _t in _tickers:
+        TICKER_SECTOR.setdefault(_t, _sec)   # first assignment wins (no dup sectors)
+UNIVERSE = sorted(TICKER_SECTOR.keys())
 
 BENCHMARK = "SPY"
 
@@ -276,6 +307,7 @@ def analyze(ticker, df, spy_closes, info):
 
     return {
         "ticker": ticker,
+        "sector": TICKER_SECTOR.get(ticker, "Other"),
         "price": round(price, 2),
         "stage": stage,
         "buyScore": round(float(buy), 1),
@@ -347,6 +379,24 @@ def main():
     stage2 = sum(1 for r in results if r["stage"].startswith("Stage 2"))
     breadth = round(stage2 / len(results) * 100, 1) if results else 0.0
 
+    # Per-sector summary: avg buy score + top buy/sell within each sector.
+    sectors = {}
+    for r in results:
+        sec = r.get("sector", "Other")
+        sectors.setdefault(sec, []).append(r)
+    sector_summary = []
+    for sec, rs in sectors.items():
+        avg_buy = round(sum(x["buyScore"] for x in rs) / len(rs), 1)
+        n_buy = sum(1 for x in rs if x["verdict"] == "BUY")
+        n_sell = sum(1 for x in rs if x["verdict"] == "SELL")
+        top = sorted(rs, key=lambda x: x["buyScore"], reverse=True)[0]
+        sector_summary.append({
+            "sector": sec, "count": len(rs), "avg_buy": avg_buy,
+            "buys": n_buy, "sells": n_sell,
+            "top_ticker": top["ticker"], "top_score": top["buyScore"],
+        })
+    sector_summary.sort(key=lambda x: x["avg_buy"], reverse=True)
+
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "universe_size": len(UNIVERSE),
@@ -361,6 +411,7 @@ def main():
             "buy_max": 110,
             "components": {"trend": 40, "fundamentals": 40, "risk_reward": 15, "relative_strength": 10, "volume": 10},
         },
+        "sectors": sector_summary,
         "buys": buys,
         "watch": watch,
         "sells": sells,
