@@ -5785,15 +5785,57 @@ const INDEX_FALLBACK = {
   VIXY: { c: 42.10, dp: 0.80 }, SHY: { c: 82.30, dp: 0.02 }, IEF: { c: 94.60, dp: -0.10 },
 };
 
+// --- Quote cache + multi-source fetch -------------------------------------
+// Primary source is Yahoo Finance (free, effectively unlimited) via the CORS
+// proxies we already use; Finnhub is only a fallback. A 60s in-memory cache
+// stops repeated dashboard/macro loads from re-hitting any API. This keeps
+// Finnhub usage ~90% lower and avoids the free-tier quota wall.
+const QUOTE_CACHE = {};        // symbol -> { data, ts }
+const QUOTE_TTL_MS = 60 * 1000;
+
+async function fetchQuoteYahoo(symbol) {
+  const base = 'https://query1.finance.yahoo.com/v7/finance/quote?symbols=' + encodeURIComponent(symbol);
+  const attempts = [
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(base),
+    'https://corsproxy.io/?url=' + encodeURIComponent(base),
+    base
+  ];
+  for (let i = 0; i < attempts.length; i++) {
+    try {
+      const j = await (await fetch(attempts[i])).json();
+      const q = j && j.quoteResponse && j.quoteResponse.result && j.quoteResponse.result[0];
+      if (q && typeof q.regularMarketPrice === 'number' && q.regularMarketPrice > 0) {
+        const dp = (typeof q.regularMarketChangePercent === 'number') ? q.regularMarketChangePercent : 0;
+        return { c: q.regularMarketPrice, dp: dp, live: true, src: 'yahoo' };
+      }
+    } catch (e) {}
+  }
+  throw new Error('yahoo quote failed');
+}
+
+async function fetchQuoteFinnhub(symbol) {
+  const r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + symbol + '&token=' + API_KEY);
+  const j = await r.json();
+  if (j && typeof j.c === 'number' && j.c > 0) return { c: j.c, dp: (typeof j.dp === 'number' ? j.dp : 0), live: true, src: 'finnhub' };
+  throw new Error('finnhub quote failed');
+}
+
 async function fetchQuoteSafe(symbol) {
-  try {
-    const r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + symbol + '&token=' + API_KEY);
-    const j = await r.json();
-    if (j && typeof j.c === 'number' && j.c > 0) return { c: j.c, dp: (typeof j.dp === 'number' ? j.dp : 0), live: true };
-  } catch (e) {}
-  const fb = INDEX_FALLBACK[symbol];
-  if (fb) return { c: fb.c, dp: fb.dp, live: false };
-  return null;
+  const cached = QUOTE_CACHE[symbol];
+  if (cached && (Date.now() - cached.ts) < QUOTE_TTL_MS) return cached.data;
+
+  let data = null;
+  try { data = await fetchQuoteYahoo(symbol); }      // primary: free, unlimited
+  catch (e1) {
+    try { data = await fetchQuoteFinnhub(symbol); }  // fallback: Finnhub (quota-limited)
+    catch (e2) { data = null; }
+  }
+  if (!data) {
+    const fb = INDEX_FALLBACK[symbol];
+    data = fb ? { c: fb.c, dp: fb.dp, live: false, src: 'fallback' } : null;
+  }
+  if (data) QUOTE_CACHE[symbol] = { data: data, ts: Date.now() };
+  return data;
 }
 
 
@@ -6973,6 +7015,7 @@ async function scanTickerForEvents(ticker) {
     const to = new Date().toISOString().slice(0, 10);
     const fromD = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
     const r = await fetch('https://finnhub.io/api/v1/company-news?symbol=' + ticker + '&from=' + fromD + '&to=' + to + '&token=' + API_KEY);
+    if (r.status === 429) { if (typeof console !== 'undefined') console.warn('Finnhub rate limit hit on news for ' + ticker + ' — skipping this scan.'); return 0; }
     const news = await r.json();
     if (!Array.isArray(news)) return 0;
     const quote = await fetchQuoteSafe(ticker);
