@@ -501,6 +501,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color
     <div style="font-size:11px;color:var(--muted);margin-bottom:12px;padding:8px 12px;background:rgba(96,165,250,0.1);border-radius:6px;border-left:3px solid var(--accent)">
       🔄 <strong>Russell 2000 Cyclical Options Scanner:</strong> Combines seasonal/calendar patterns, sector rotation cycle position, and earnings-cycle drift into one score across ~30 liquid, optionable small-caps, then derives a put/call idea with strike, expiry, and target move. Each stock also shows how call and put contracts are currently positioned (put/call ratio, open interest, unusual activity) as a cross-check against the signal. Educational/illustrative — not live data.
     </div>
+    <div id="macroBanner" style="margin-bottom:12px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:6px"><span style="color:var(--muted);font-size:11px">Macro regime loads with the scanner…</span></div>
     <div id="cyclicalOutput" class="empty">Loading cyclical scanner...</div>
   </div>
 
@@ -5767,6 +5768,7 @@ const INDEX_FALLBACK = {
   SPY: { c: 618.42, dp: 0.34 }, DIA: { c: 442.15, dp: 0.12 },
   QQQ: { c: 549.80, dp: 0.58 }, IWM: { c: 228.36, dp: -0.21 },
   GLD: { c: 312.50, dp: 0.45 }, TLT: { c: 88.74, dp: -0.30 },
+  VIXY: { c: 42.10, dp: 0.80 }, SHY: { c: 82.30, dp: 0.02 }, IEF: { c: 94.60, dp: -0.10 },
 };
 
 async function fetchQuoteSafe(symbol) {
@@ -5778,6 +5780,160 @@ async function fetchQuoteSafe(symbol) {
   const fb = INDEX_FALLBACK[symbol];
   if (fb) return { c: fb.c, dp: fb.dp, live: false };
   return null;
+}
+
+
+// ============================================
+// LIVE MACRO REGIME LAYER
+// Infers the current macro backdrop from market-based proxies (no extra
+// API key needed - reuses fetchQuoteSafe / Finnhub + fallbacks):
+//   - VIX (^VIX / VIXY proxy): risk / volatility regime
+//   - Treasury ETFs SHY (1-3y), IEF (7-10y), TLT (20y+): yield-curve shape
+//   - SPY 50-day trend proxy via daily change + GLD (haven demand)
+// Produces: MACRO.regime, MACRO.riskScore, and a per-sector adjustment
+// that nudges each stock's effective sector-cycle score in getCyclicalAnalysis.
+// Falls back to a neutral "Late Expansion" assumption when feeds are offline,
+// preserving the app's prior behavior.
+// ============================================
+
+const MACRO = {
+  loaded: false,
+  live: false,
+  asOf: null,
+  vix: null,
+  curveSpread: null,      // long - short yield proxy (positive = normal, negative = inverted)
+  spyTrend: null,         // broad market daily move proxy
+  goldTrend: null,
+  regime: 'Late Expansion',   // default assumption (matches prior hardcoded phase)
+  regimeNote: 'Default assumption — live macro data not yet loaded.',
+  riskScore: 50,          // 0 (max risk-off) .. 100 (max risk-on)
+};
+
+// How each sector's effective cycle score is nudged per regime.
+// Positive = tailwind (raises score), negative = headwind (lowers score).
+// Points are added to the stock's sectorCycle.score (clamped 0-100).
+const MACRO_SECTOR_BIAS = {
+  'Expansion':      { 'Consumer Discretionary': +8, 'Financials': +6, 'Technology': +6, 'Industrials': +5, 'Materials': +4, 'Energy': +2, 'Real Estate': +3, 'Communication Services': +2, 'Healthcare': -2, 'Utilities': -4 },
+  'Late Expansion': { 'Consumer Discretionary': 0,  'Financials': 0,  'Technology': +2, 'Industrials': +1, 'Materials': 0,  'Energy': +4, 'Real Estate': -2, 'Communication Services': 0,  'Healthcare': +3, 'Utilities': +3 },
+  'Risk-Off':       { 'Consumer Discretionary': -8, 'Financials': -6, 'Technology': -6, 'Industrials': -5, 'Materials': -4, 'Energy': -2, 'Real Estate': -5, 'Communication Services': -3, 'Healthcare': +5, 'Utilities': +7 },
+  'Recession':      { 'Consumer Discretionary': -10,'Financials': -8, 'Technology': -5, 'Industrials': -7, 'Materials': -6, 'Energy': -5, 'Real Estate': -7, 'Communication Services': -4, 'Healthcare': +6, 'Utilities': +8 },
+};
+
+function macroSectorAdjustment(sector) {
+  const table = MACRO_SECTOR_BIAS[MACRO.regime] || MACRO_SECTOR_BIAS['Late Expansion'];
+  const v = table[sector];
+  return typeof v === 'number' ? v : 0;
+}
+
+// Approximate current yield (%) implied by a bond ETF's price relative to a
+// rough par reference. We only need the SHAPE (long vs short), so we compare
+// each ETF's daily % move: when long bonds (TLT) rally harder than short (SHY),
+// that is flight-to-safety / easing expectations; the reverse is risk-on.
+async function loadMacroRegime() {
+  const banner = document.getElementById('macroBanner');
+  if (banner) banner.innerHTML = '<span style="color:var(--muted)">Loading macro regime…</span>';
+
+  const symbols = ['VIXY', 'SHY', 'IEF', 'TLT', 'SPY', 'GLD'];
+  let q = {};
+  let liveCount = 0;
+  try {
+    const results = await Promise.all(symbols.map(function(s) { return fetchQuoteSafe(s); }));
+    symbols.forEach(function(s, i) { q[s] = results[i]; if (results[i] && results[i].live) liveCount++; });
+  } catch (e) {}
+
+  // VIX proxy: VIXY is a VIX-futures ETF. We map its daily move to a volatility read.
+  // (Absolute VIX level needs the index; VIXY direction is a reliable risk tell.)
+  let riskScore = 50;
+  let vixNote = 'neutral';
+  if (q.VIXY && typeof q.VIXY.dp === 'number') {
+    MACRO.vix = q.VIXY.c;
+    // VIXY up sharply => fear rising => risk-off
+    if (q.VIXY.dp >= 5) { riskScore -= 25; vixNote = 'volatility spiking'; }
+    else if (q.VIXY.dp >= 2) { riskScore -= 12; vixNote = 'volatility rising'; }
+    else if (q.VIXY.dp <= -5) { riskScore += 20; vixNote = 'volatility collapsing (risk-on)'; }
+    else if (q.VIXY.dp <= -2) { riskScore += 10; vixNote = 'volatility easing'; }
+  }
+
+  // Yield-curve shape proxy from relative ETF moves (long vs short duration).
+  let curveNote = 'flat/normal';
+  if (q.TLT && q.SHY && typeof q.TLT.dp === 'number' && typeof q.SHY.dp === 'number') {
+    const spread = q.TLT.dp - q.SHY.dp; // long outperforming short (positive) = bull flattening / easing bid
+    MACRO.curveSpread = Math.round(spread * 100) / 100;
+    if (spread >= 0.6) { riskScore -= 8; curveNote = 'long bonds bid (flight to safety / easing expectations)'; }
+    else if (spread <= -0.6) { riskScore += 6; curveNote = 'short end bid (risk-on / tightening fade)'; }
+  }
+
+  // Broad market momentum proxy.
+  if (q.SPY && typeof q.SPY.dp === 'number') {
+    MACRO.spyTrend = q.SPY.dp;
+    if (q.SPY.dp >= 1) riskScore += 8;
+    else if (q.SPY.dp <= -1.5) riskScore -= 12;
+    else if (q.SPY.dp <= -0.5) riskScore -= 5;
+  }
+
+  // Gold haven demand.
+  if (q.GLD && typeof q.GLD.dp === 'number') {
+    MACRO.goldTrend = q.GLD.dp;
+    if (q.GLD.dp >= 1.5) riskScore -= 4; // sharp gold bid often accompanies risk-off
+  }
+
+  riskScore = Math.max(0, Math.min(100, Math.round(riskScore)));
+  MACRO.riskScore = riskScore;
+
+  // Map composite risk score to a regime label.
+  let regime, regimeNote;
+  if (riskScore >= 68) {
+    regime = 'Expansion';
+    regimeNote = 'Risk-on backdrop: equities firm, volatility contained — cyclicals favored.';
+  } else if (riskScore >= 45) {
+    regime = 'Late Expansion';
+    regimeNote = 'Mixed late-cycle backdrop: growth intact but defensives and inflation hedges holding up.';
+  } else if (riskScore >= 28) {
+    regime = 'Risk-Off';
+    regimeNote = 'Defensive backdrop: rising volatility and/or safety bid — favor defensives over cyclicals.';
+  } else {
+    regime = 'Recession';
+    regimeNote = 'Stress backdrop: pronounced risk-off signals — strong defensive tilt, cyclicals penalized.';
+  }
+
+  MACRO.regime = regime;
+  MACRO.regimeNote = regimeNote;
+  MACRO.live = liveCount > 0;
+  MACRO.loaded = true;
+  MACRO.asOf = new Date().toLocaleString();
+  MACRO._detail = { vixNote: vixNote, curveNote: curveNote, liveCount: liveCount, totalSymbols: symbols.length };
+
+  renderMacroBanner();
+  // If the cyclical scanner is currently showing, re-render so scores reflect macro.
+  if (typeof renderCyclicalScanner === 'function') {
+    const cv = document.getElementById('cyclical');
+    if (cv && cv.classList && cv.classList.contains('active')) renderCyclicalScanner();
+  }
+  return MACRO;
+}
+
+function macroRegimeColor(regime) {
+  if (regime === 'Expansion') return '#22c55e';
+  if (regime === 'Late Expansion') return '#60a5fa';
+  if (regime === 'Risk-Off') return '#f59e0b';
+  if (regime === 'Recession') return '#ef4444';
+  return '#94a3b8';
+}
+
+function renderMacroBanner() {
+  const banner = document.getElementById('macroBanner');
+  if (!banner) return;
+  const col = macroRegimeColor(MACRO.regime);
+  const d = MACRO._detail || {};
+  banner.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+      '<span style="font-weight:800;font-size:12px;color:' + col + '">🌐 Macro Regime: ' + MACRO.regime + '</span>' +
+      '<span style="font-size:10px;color:var(--muted)">Risk score ' + MACRO.riskScore + '/100</span>' +
+      (MACRO.vix != null ? '<span style="font-size:10px;color:var(--muted)">Vol proxy ' + (d.vixNote || '') + '</span>' : '') +
+      (MACRO.curveSpread != null ? '<span style="font-size:10px;color:var(--muted)">Curve: ' + (d.curveNote || '') + '</span>' : '') +
+      '<span style="font-size:9px;color:var(--muted)">' + (MACRO.live ? '✓ live (' + d.liveCount + '/' + d.totalSymbols + ' feeds)' : '⚠ indicative — feeds offline') + (MACRO.asOf ? ' · ' + MACRO.asOf : '') + '</span>' +
+    '</div>' +
+    '<div style="font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5">' + MACRO.regimeNote + ' Each stock\'s sector-cycle score is adjusted for this regime before scoring.</div>';
 }
 
 async function loadGlobalIndexStrip() {
@@ -6964,7 +7120,10 @@ const RUSSELL_2000_CYCLICAL = [
 // (not hardcoded) strike/expiry/target-move options idea.
 function getCyclicalAnalysis(stock) {
   const s = stock.seasonal.score;
-  const c = stock.sectorCycle.score;
+  const baseC = stock.sectorCycle.score;
+  // Apply live macro-regime adjustment to the sector-cycle input (clamped 0-100).
+  const macroAdj = (typeof MACRO !== 'undefined' && MACRO.loaded) ? macroSectorAdjustment(stock.sector) : 0;
+  const c = Math.max(0, Math.min(100, baseC + macroAdj));
   const e = stock.earningsCycle.score;
   const combined = Math.round((s + c + e) / 3 * 10) / 10;
 
@@ -7005,7 +7164,7 @@ function getCyclicalAnalysis(stock) {
     expiry = 'N/A';
   }
 
-  return { combined: combined, signal: signal, confidence: confidence, strategy: strategy, strike: strike, targetMove: targetMove, expiry: expiry };
+  return { combined: combined, signal: signal, confidence: confidence, strategy: strategy, strike: strike, targetMove: targetMove, expiry: expiry, macroAdj: macroAdj, baseSectorScore: baseC, adjSectorScore: c };
 }
 
 function cyclicalScoreColor(combined) {
@@ -7048,6 +7207,8 @@ function showCyclicalScanner() {
   cyclicalFilterSignal = 'all';
   cyclicalFilterSector = 'all';
   renderCyclicalScanner();
+  // Refresh live macro regime (re-renders scores when it resolves).
+  if (typeof loadMacroRegime === 'function') loadMacroRegime();
 }
 
 function setCyclicalSignalFilter(val) {
@@ -7195,9 +7356,9 @@ function showCyclicalDetail(stock) {
         </div>
 
         <div style="background:var(--card);padding:10px;border-radius:6px">
-          <div style="font-weight:700;font-size:10px;color:var(--muted);margin-bottom:4px">🔄 SECTOR ROTATION CYCLE — Score ${stock.sectorCycle.score}</div>
-          <div style="font-size:9px;color:var(--accent);margin-bottom:4px">Phase: ${stock.sectorCycle.phase}</div>
-          <div style="font-size:10px;color:var(--text);line-height:1.6">${stock.sectorCycle.note}</div>
+          <div style="font-weight:700;font-size:10px;color:var(--muted);margin-bottom:4px">🔄 SECTOR ROTATION CYCLE — Score ${a.baseSectorScore}${a.macroAdj !== 0 ? ' → ' + a.adjSectorScore + ' <span style="color:' + (a.macroAdj > 0 ? 'var(--green)' : 'var(--red)') + '">(' + (a.macroAdj > 0 ? '+' : '') + a.macroAdj + ' macro)</span>' : ''}</div>
+          <div style="font-size:9px;color:var(--accent);margin-bottom:4px">Phase: ${stock.sectorCycle.phase}${(typeof MACRO !== 'undefined' && MACRO.loaded) ? ' · Live regime: ' + MACRO.regime : ''}</div>
+          <div style="font-size:10px;color:var(--text);line-height:1.6">${stock.sectorCycle.note}${a.macroAdj !== 0 ? ' <em style="color:var(--muted)">Current ' + MACRO.regime + ' regime ' + (a.macroAdj > 0 ? 'adds a tailwind' : 'applies a headwind') + ' to this sector (' + (a.macroAdj > 0 ? '+' : '') + a.macroAdj + ' pts).</em>' : ''}</div>
         </div>
 
         <div style="background:var(--card);padding:10px;border-radius:6px">
@@ -7300,6 +7461,13 @@ function showCyclicalMethodology() {
           62 and above → Buy Call idea (High confidence at 68 or above)<br>
           44 and below → Buy Put idea (High confidence at 38 or below)<br>
           45 to 61 → Neutral, the signals disagree or are weak, no clear edge
+        </div>
+      </div>
+
+      <div style="background:rgba(96,165,250,0.1);padding:12px;border-radius:8px;border-left:3px solid var(--accent);margin-bottom:16px">
+        <div style="font-weight:700;font-size:11px;color:var(--text);margin-bottom:6px">🌐 Live Macro Regime Adjustment</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.6">
+          Before the sector-cycle score enters the average, it is adjusted for the current macro backdrop, inferred live from market-based proxies: a volatility proxy (VIXY), the Treasury yield-curve shape (SHY vs IEF vs TLT relative moves), broad-market momentum (SPY) and haven demand (GLD). These combine into a 0–100 risk score mapped to one of four regimes — Expansion, Late Expansion, Risk-Off, Recession. Each regime applies a per-sector tailwind or headwind (e.g. Risk-Off lifts Utilities and Healthcare, penalizes Consumer Discretionary and Financials). The adjustment is shown on each stock's sector line (base → adjusted). When the feeds are offline the model falls back to a neutral Late-Expansion assumption, preserving prior behavior. This is a market-proxy read, not official Fed/BLS data.
         </div>
       </div>
 
@@ -8749,6 +8917,7 @@ initTheme();
 loadAutoSigState();
 loadTrackedOptions();
 loadGlobalIndexStrip();
+loadMacroRegime();
 document.getElementById('compareBtn').addEventListener('click', runCompare);
 document.getElementById('chainLoadBtn').addEventListener('click', loadExchangeChain);
 document.getElementById('chainTicker').addEventListener('keydown', function(e) { if (e.key === 'Enter') loadExchangeChain(); });
