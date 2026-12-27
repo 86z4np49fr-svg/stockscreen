@@ -97,6 +97,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color
     <button class="nav-tab" id="tab-cyclical">🔄 Cyclical</button>
     <button class="nav-tab" id="tab-autosignals">🤖 Auto Signals</button>
     <button class="nav-tab" id="tab-opttracker">📜 Options Tracker</button>
+    <button class="nav-tab" id="tab-trendtemplate">📈 Trend Template</button>
   </div>
 
   <div class="view active" id="analyzer">
@@ -524,7 +525,19 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color
     <div id="optTrackerOutput" class="empty">Loading options tracker...</div>
   </div>
 
-  <footer>Not financial advice. Data from Finnhub + Twelve Data. <b id="appVersion" style="color:var(--accent)">v7.0 MARKETS REDESIGN</b></footer>
+  <div class="view" id="trendtemplate">
+    <div style="font-size:11px;color:var(--muted);margin-bottom:12px;padding:8px 12px;background:rgba(52,211,153,0.08);border-radius:6px;border-left:3px solid var(--accent)">
+      📈 <strong>Minervini Trend Template:</strong> Scores any stock against Mark Minervini's 8-point Stage 2 uptrend template (SMA alignment, distance from 52-week range, relative strength vs SPY), classifies its stage (1 base → 2 advance → 3 top → 4 decline), and gates signals by the overall market regime — in the spirit of RyanJHamby/stock-screener, reimplemented in-browser. Educational, not financial advice.
+    </div>
+    <div class="row">
+      <input type="text" id="trendTicker" placeholder="Enter a ticker for a full scorecard e.g. NVDA" style="max-width:280px">
+      <button class="btn btn-go" id="trendScoreBtn">Score It 📈</button>
+      <button class="btn btn-ghost" id="trendScanBtn">Scan Watchlist</button>
+    </div>
+    <div id="trendOutput" class="empty">Enter a ticker for a full 8-criteria scorecard, or click "Scan Watchlist" to rank a curated set of liquid leaders.</div>
+  </div>
+
+  <footer>Not financial advice. Data from Finnhub + Twelve Data. <b id="appVersion" style="color:var(--accent)">v7.1 TREND TEMPLATE</b></footer>
 </div>
 
 <script>
@@ -1106,6 +1119,7 @@ document.getElementById('tab-news').addEventListener('click', () => switchTab('n
 document.getElementById('tab-cyclical').addEventListener('click', () => { switchTab('cyclical'); showCyclicalScanner(); });
 document.getElementById('tab-autosignals').addEventListener('click', () => { switchTab('autosignals'); renderAutoSignals(); });
 document.getElementById('tab-opttracker').addEventListener('click', () => { switchTab('opttracker'); renderOptTracker(); });
+document.getElementById('tab-trendtemplate').addEventListener('click', () => switchTab('trendtemplate'));
 
 function switchTab(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -5783,6 +5797,220 @@ async function fetchQuoteSafe(symbol) {
 }
 
 
+
+// ============================================
+// MINERVINI TREND TEMPLATE  (inspired by RyanJHamby/stock-screener)
+// Reimplemented client-side. Scores a stock against Mark Minervini's
+// 8-point Stage 2 uptrend template, classifies its stage, measures
+// relative strength vs SPY, and gates buy signals by market regime.
+// Price history via Twelve Data (outputsize 420 -> 200d SMA + 52wk range).
+// ============================================
+
+// Curated liquid universe for the watchlist scan (kept small for TD free-tier
+// rate limits: ~8 calls/min). Covers leaders across sectors.
+const TREND_UNIVERSE = ['NVDA','MSFT','AAPL','META','AVGO','AMZN','GOOGL','LLY','JPM','XOM','COST','WMT','V','UNH','HD'];
+
+let trendSpyCache = null;      // { closes: [...], asOf }
+let trendScanRunning = false;
+
+function sma(closes, period, endIdx) {
+  // average of `period` closes ending at endIdx (default last)
+  const end = (endIdx == null ? closes.length - 1 : endIdx);
+  if (end + 1 < period) return null;
+  let sum = 0;
+  for (let i = end - period + 1; i <= end; i++) sum += closes[i];
+  return sum / period;
+}
+
+async function tdDailyCloses(ticker) {
+  const tdKey = getTdKey();
+  if (!tdKey) throw new Error('No Twelve Data key set (add one in the Technicals tab).');
+  const url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(ticker) + '&interval=1day&outputsize=420&apikey=' + encodeURIComponent(tdKey);
+  const resp = await fetch(url).then(function(r) { return r.json(); });
+  if (resp.status === 'error' || !resp.values || resp.values.length < 200) {
+    throw new Error(resp.message || 'Insufficient history (need ~200 trading days).');
+  }
+  const rows = resp.values.slice().reverse(); // oldest -> newest
+  const closes = rows.map(function(r) { return parseFloat(r.close); }).filter(function(v) { return !isNaN(v); });
+  const highs = rows.map(function(r) { return parseFloat(r.high); }).filter(function(v) { return !isNaN(v); });
+  const lows = rows.map(function(r) { return parseFloat(r.low); }).filter(function(v) { return !isNaN(v); });
+  return { closes: closes, highs: highs, lows: lows };
+}
+
+// Relative strength: stock's 126-day (~6mo) return vs SPY's, as a ratio score.
+function relStrengthScore(stockCloses, spyCloses) {
+  const lb = 126;
+  function ret(arr) {
+    if (arr.length < lb + 1) return null;
+    const a = arr[arr.length - 1], b = arr[arr.length - 1 - lb];
+    if (!b) return null;
+    return (a - b) / b;
+  }
+  const rs = ret(stockCloses), rm = ret(spyCloses);
+  if (rs == null || rm == null) return null;
+  // RS line slope proxy: stock return minus market return, in percentage points
+  return { stockRet: rs * 100, mktRet: rm * 100, diff: (rs - rm) * 100 };
+}
+
+function classifyStage(closes) {
+  const price = closes[closes.length - 1];
+  const s50 = sma(closes, 50), s150 = sma(closes, 150), s200 = sma(closes, 200);
+  const s200prev = sma(closes, 200, closes.length - 22); // ~1 month ago
+  if (s50 == null || s150 == null || s200 == null) return { stage: 'Unknown', note: 'Not enough history.' };
+  const s200rising = (s200prev != null) && (s200 > s200prev);
+  const aligned = s50 > s150 && s150 > s200;
+  const belowAll = price < s50 && price < s150 && price < s200;
+  if (aligned && price > s50 && s200rising) return { stage: 'Stage 2 — Advancing', note: 'Confirmed uptrend: price above a rising, properly stacked set of moving averages.' };
+  if (price > s200 && !aligned) return { stage: 'Stage 1 — Basing', note: 'Transition / base-building: recovering but moving averages not yet fully aligned.' };
+  if (belowAll && (s200prev != null && s200 < s200prev)) return { stage: 'Stage 4 — Declining', note: 'Downtrend: price below falling moving averages. Avoid long setups.' };
+  return { stage: 'Stage 3 — Topping', note: 'Churning near highs with weakening structure; momentum fading.' };
+}
+
+// The 8-criterion Minervini Trend Template. Returns criteria array + score/110.
+function trendTemplate(data, spyCloses) {
+  const closes = data.closes;
+  const price = closes[closes.length - 1];
+  const s50 = sma(closes, 50), s150 = sma(closes, 150), s200 = sma(closes, 200);
+  const s200prev = sma(closes, 200, closes.length - 22);
+  const hi52 = Math.max.apply(null, data.highs.slice(-252));
+  const lo52 = Math.min.apply(null, data.lows.slice(-252));
+  const rs = relStrengthScore(closes, spyCloses);
+
+  const c = [];
+  c.push({ label: 'Price above 150-day & 200-day SMA', pass: price > s150 && price > s200, detail: '$' + price.toFixed(2) + ' vs 150d $' + s150.toFixed(2) + ', 200d $' + s200.toFixed(2), pts: 15 });
+  c.push({ label: '150-day SMA above 200-day SMA', pass: s150 > s200, detail: '$' + s150.toFixed(2) + ' vs $' + s200.toFixed(2), pts: 15 });
+  c.push({ label: '200-day SMA trending up (≥1 month)', pass: s200prev != null && s200 > s200prev, detail: 'now $' + s200.toFixed(2) + (s200prev != null ? ' vs ~1mo ago $' + s200prev.toFixed(2) : ''), pts: 15 });
+  c.push({ label: '50-day SMA above 150-day & 200-day', pass: s50 > s150 && s50 > s200, detail: '$' + s50.toFixed(2), pts: 15 });
+  c.push({ label: 'Price above 50-day SMA', pass: price > s50, detail: '$' + price.toFixed(2) + ' vs $' + s50.toFixed(2), pts: 10 });
+  const pctAboveLow = ((price - lo52) / lo52) * 100;
+  c.push({ label: 'At least 30% above 52-week low', pass: pctAboveLow >= 30, detail: pctAboveLow.toFixed(0) + '% above 52wk low ($' + lo52.toFixed(2) + ')', pts: 15 });
+  const pctBelowHigh = ((hi52 - price) / hi52) * 100;
+  c.push({ label: 'Within 25% of 52-week high', pass: pctBelowHigh <= 25, detail: pctBelowHigh.toFixed(0) + '% below 52wk high ($' + hi52.toFixed(2) + ')', pts: 15 });
+  const rsPass = rs != null && rs.diff > 0;
+  c.push({ label: 'Relative strength positive vs SPY (6-mo)', pass: rsPass, detail: rs != null ? 'stock ' + (rs.stockRet >= 0 ? '+' : '') + rs.stockRet.toFixed(0) + '% vs SPY ' + (rs.mktRet >= 0 ? '+' : '') + rs.mktRet.toFixed(0) + '% (' + (rs.diff >= 0 ? '+' : '') + rs.diff.toFixed(0) + 'pp)' : 'n/a', pts: 10 });
+
+  const score = c.reduce(function(a, x) { return a + (x.pass ? x.pts : 0); }, 0);
+  const passCount = c.filter(function(x) { return x.pass; }).length;
+  const maxScore = 110;
+  return { criteria: c, score: score, maxScore: maxScore, passCount: passCount, price: price, stage: classifyStage(closes), rs: rs };
+}
+
+function trendVerdict(result) {
+  // Buy threshold 70/110 AND >=7 of 8 criteria, gated by market regime.
+  const strong = result.score >= 70 && result.passCount >= 7;
+  const marketOk = (typeof MACRO === 'undefined' || !MACRO.loaded) ? true : (MACRO.regime === 'Expansion' || MACRO.regime === 'Late Expansion');
+  let verdict, color;
+  if (strong && marketOk) { verdict = 'BUY CANDIDATE'; color = '#22c55e'; }
+  else if (strong && !marketOk) { verdict = 'QUALIFIES — but market regime says WAIT'; color = '#f59e0b'; }
+  else if (result.score >= 55) { verdict = 'WATCH — close but not confirmed'; color = '#60a5fa'; }
+  else { verdict = 'AVOID — not in a Stage 2 uptrend'; color = '#ef4444'; }
+  return { verdict: verdict, color: color, strong: strong, marketOk: marketOk };
+}
+
+async function getSpyCloses() {
+  if (trendSpyCache && trendSpyCache.closes) return trendSpyCache.closes;
+  const spy = await tdDailyCloses('SPY');
+  trendSpyCache = { closes: spy.closes, asOf: Date.now() };
+  return spy.closes;
+}
+
+async function scoreTrendTicker() {
+  const input = document.getElementById('trendTicker');
+  const out = document.getElementById('trendOutput');
+  if (!input || !out) return;
+  const ticker = (input.value || '').toUpperCase().trim();
+  if (!/^[A-Z]{1,5}$/.test(ticker)) { out.innerHTML = '<div class="empty">Enter a valid ticker (e.g. NVDA).</div>'; return; }
+  out.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;font-size:12px">Fetching 200-day history for ' + ticker + ' and SPY…</div>';
+
+  try {
+    const spyCloses = await getSpyCloses();
+    const data = await tdDailyCloses(ticker);
+    const result = trendTemplate(data, spyCloses);
+    out.innerHTML = renderTrendScorecard(ticker, result);
+  } catch (e) {
+    out.innerHTML = '<div class="card"><div style="color:var(--red);font-weight:700;margin-bottom:8px">❌ ' + ticker + ': ' + e.message + '</div><div style="font-size:11px;color:var(--muted)">Twelve Data free tier allows ~8 calls/min and 800/day. A scorecard uses 2 calls (SPY is cached after the first). If you hit the limit, wait a minute.</div></div>';
+  }
+}
+
+function renderTrendScorecard(ticker, r) {
+  const v = trendVerdict(r);
+  const stageColor = r.stage.stage.indexOf('Stage 2') === 0 ? '#22c55e' : r.stage.stage.indexOf('Stage 1') === 0 ? '#60a5fa' : r.stage.stage.indexOf('Stage 4') === 0 ? '#ef4444' : '#f59e0b';
+  let crit = '';
+  r.criteria.forEach(function(x) {
+    crit += '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px">' +
+      '<div><span style="color:' + (x.pass ? 'var(--green)' : 'var(--red)') + ';font-weight:800">' + (x.pass ? '✓' : '✗') + '</span> ' + x.label + '<div style="font-size:9px;color:var(--muted);margin-left:16px">' + x.detail + '</div></div>' +
+      '<div style="font-size:9px;color:var(--muted)">' + (x.pass ? '+' + x.pts : '0') + '/' + x.pts + '</div></div>';
+  });
+  const pct = Math.round(r.score / r.maxScore * 100);
+  const regimeLine = (typeof MACRO !== 'undefined' && MACRO.loaded) ? ('Market regime: <strong>' + MACRO.regime + '</strong> — ' + (v.marketOk ? 'supportive of new longs.' : 'NOT supportive; Minervini only buys when the general market is in an uptrend.')) : 'Market regime: not loaded (open the Cyclical tab to load it).';
+  return '<div class="card">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">' +
+      '<div><span style="font-weight:800;font-size:16px;font-family:monospace">' + ticker + '</span> <span style="font-size:12px;color:var(--muted)">$' + r.price.toFixed(2) + '</span>' +
+      '<div style="font-size:11px;font-weight:700;color:' + stageColor + ';margin-top:2px">' + r.stage.stage + '</div></div>' +
+      '<div style="text-align:right"><div style="font-weight:800;font-size:20px;color:' + v.color + '">' + r.score + '<span style="font-size:11px;color:var(--muted)">/' + r.maxScore + '</span></div>' +
+      '<div style="font-size:9px;color:var(--muted)">' + r.passCount + '/8 criteria · ' + pct + '%</div></div>' +
+    '</div>' +
+    '<div style="background:' + v.color + '22;border-left:3px solid ' + v.color + ';padding:8px 10px;border-radius:6px;margin-bottom:10px">' +
+      '<div style="font-weight:800;font-size:12px;color:' + v.color + '">' + v.verdict + '</div>' +
+      '<div style="font-size:10px;color:var(--muted);margin-top:3px">' + r.stage.note + '</div>' +
+    '</div>' +
+    '<div style="font-size:10px;color:var(--muted);margin-bottom:8px;padding:6px 8px;background:var(--card);border-radius:6px">🌐 ' + regimeLine + '</div>' +
+    '<div style="font-weight:700;font-size:11px;margin-bottom:4px">8-Point Trend Template</div>' + crit +
+    '<div style="font-size:9px;color:var(--muted);margin-top:8px">Scoring mirrors the Minervini template (threshold 70/110 and ≥7 of 8). Buy candidates additionally require a supportive market regime. Educational, not financial advice.</div>' +
+  '</div>';
+}
+
+async function scanTrendWatchlist() {
+  const out = document.getElementById('trendOutput');
+  if (!out || trendScanRunning) return;
+  trendScanRunning = true;
+  out.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Scanning ' + TREND_UNIVERSE.length + ' leaders… (throttled for Twelve Data free tier, ~1.5s each)</div>';
+  const results = [];
+  try {
+    const spyCloses = await getSpyCloses();
+    for (let i = 0; i < TREND_UNIVERSE.length; i++) {
+      const t = TREND_UNIVERSE[i];
+      try {
+        const data = await tdDailyCloses(t);
+        const r = trendTemplate(data, spyCloses);
+        results.push({ ticker: t, r: r, v: trendVerdict(r) });
+      } catch (e) {
+        results.push({ ticker: t, error: e.message });
+      }
+      out.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Scanned ' + (i + 1) + '/' + TREND_UNIVERSE.length + '…</div>';
+      await new Promise(function(res) { return setTimeout(res, 1500); });
+    }
+  } catch (e) {
+    out.innerHTML = '<div class="card"><div style="color:var(--red)">❌ ' + e.message + '</div></div>';
+    trendScanRunning = false;
+    return;
+  }
+
+  results.sort(function(a, b) { return (b.r ? b.r.score : -1) - (a.r ? a.r.score : -1); });
+  let rows = '';
+  results.forEach(function(x) {
+    if (x.error) { rows += '<div class="mover-row" style="font-size:10px"><div style="font-family:monospace;font-weight:700">' + x.ticker + '</div><div style="color:var(--muted)">' + x.error + '</div></div>'; return; }
+    rows += '<div class="mover-row" data-trend-ticker="' + x.ticker + '" style="font-size:11px">' +
+      '<div><span style="font-family:monospace;font-weight:800">' + x.ticker + '</span> <span style="font-size:9px;color:var(--muted)">' + x.r.stage.stage.split(' —')[0] + '</span></div>' +
+      '<div style="display:flex;gap:10px;align-items:center"><span style="font-size:9px;color:var(--muted)">' + x.r.passCount + '/8</span>' +
+      '<span style="font-weight:800;color:' + x.v.color + '">' + x.r.score + '</span>' +
+      '<span style="font-size:9px;font-weight:700;color:' + x.v.color + '">' + x.v.verdict.split(' —')[0].split(' but')[0] + '</span></div></div>';
+  });
+  out.innerHTML = '<div class="card"><div class="card-title">📈 Trend Template Ranking (' + TREND_UNIVERSE.length + ' leaders, highest score first)</div>' + rows +
+    '<div style="font-size:9px;color:var(--muted);margin-top:8px">Click any row for its full 8-criteria scorecard. Score out of 110; buy candidates need ≥70, ≥7/8 criteria, and a supportive market regime.</div></div>';
+
+  setTimeout(function() {
+    document.querySelectorAll('[data-trend-ticker]').forEach(function(el) {
+      el.addEventListener('click', function() {
+        const t = this.getAttribute('data-trend-ticker');
+        const inp = document.getElementById('trendTicker'); if (inp) inp.value = t;
+        scoreTrendTicker();
+      });
+    });
+  }, 0);
+  trendScanRunning = false;
+}
+
 // ============================================
 // LIVE MACRO REGIME LAYER
 // Infers the current macro backdrop from market-based proxies (no extra
@@ -8920,6 +9148,9 @@ loadGlobalIndexStrip();
 loadMacroRegime();
 document.getElementById('compareBtn').addEventListener('click', runCompare);
 document.getElementById('chainLoadBtn').addEventListener('click', loadExchangeChain);
+document.getElementById('trendScoreBtn').addEventListener('click', scoreTrendTicker);
+document.getElementById('trendScanBtn').addEventListener('click', scanTrendWatchlist);
+document.getElementById('trendTicker').addEventListener('keydown', function(e){ if(e.key==='Enter') scoreTrendTicker(); });
 document.getElementById('chainTicker').addEventListener('keydown', function(e) { if (e.key === 'Enter') loadExchangeChain(); });
 document.getElementById('compareInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') runCompare(); });
 const savedTdKey = localStorage.getItem('td_key');
