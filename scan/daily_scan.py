@@ -166,29 +166,33 @@ def score_trend(closes, price):
 
 
 def score_fundamentals(info):
-    """Revenue growth + EPS growth + margins: 40 pts max. Neutral=20 if missing."""
+    """Revenue growth + EPS growth + margins: 40 pts max. Neutral if missing.
+    Returns (score, have_count) where have_count is how many of the 3
+    components were backed by REAL data (0-3). 0 => fully neutral placeholder.
+    """
     if not info:
-        return 20.0
+        return 20.0, 0
     score = 0.0
+    have = 0
     # Revenue growth (15 pts): map 0->0, +20% YoY -> 15
     rev = info.get("revenueGrowth")
     if rev is not None:
-        score += min(15, max(0, (rev * 100) / 20.0 * 15))
+        score += min(15, max(0, (rev * 100) / 20.0 * 15)); have += 1
     else:
         score += 7.5
     # EPS growth (15 pts): map -20%->0, +60%->15 (linear (eps+20)/80*15)
     eps = info.get("earningsGrowth")
     if eps is not None:
-        score += min(15, max(0, ((eps * 100) + 20) / 80.0 * 15))
+        score += min(15, max(0, ((eps * 100) + 20) / 80.0 * 15)); have += 1
     else:
         score += 7.5
     # Profit margin (10 pts): 0->0, 20%+->10
     margin = info.get("profitMargins")
     if margin is not None:
-        score += min(10, max(0, (margin * 100) / 20.0 * 10))
+        score += min(10, max(0, (margin * 100) / 20.0 * 10)); have += 1
     else:
         score += 5
-    return min(40, score)
+    return min(40, score), have
 
 
 def score_volume(df):
@@ -285,7 +289,7 @@ def analyze(ticker, df, spy_closes, info):
     stage = classify_stage(closes)
 
     trend, tdet = score_trend(closes, price)
-    fund = score_fundamentals(info)
+    fund, fund_have = score_fundamentals(info)
     vol = score_volume(df)
     rs, rs_diff = score_rs(closes, spy_closes)
     rr, rr_ratio = score_risk_reward(df, closes, price, stage)
@@ -314,6 +318,8 @@ def analyze(ticker, df, spy_closes, info):
         "buyScore": round(float(buy), 1),
         "sellScore": round(float(sell), 1),
         "verdict": verdict,
+        "fundReal": fund_have > 0,
+        "fundPartial": fund_have < 3,
         "rs_vs_spy": (round(float(rs_diff), 1) if rs_diff is not None else None),
         "rr_ratio": (round(float(rr_ratio), 2) if rr_ratio is not None else None),
         "weights": {
