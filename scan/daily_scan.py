@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """
-Daily Minervini Trend Template scan for StockScreen Pro.
+Daily weighted screening for StockScreen Pro.
 
 Runs server-side on GitHub Actions (free, no browser rate limits, no CORS,
-no Finnhub/Twelve Data quota). Fetches ~1 year of daily prices per ticker
-from Yahoo Finance via yfinance, scores each against the 8-point Minervini
-Trend Template (phase classification + relative strength vs SPY), and writes
-data/scan-results.json for the web app (index.html) to read and display.
+no Finnhub/Twelve Data quota). Fetches ~1 year of daily prices + fundamentals
+per ticker from Yahoo Finance via yfinance and scores each with a weighted
+model adapted from RyanJHamby/stock-screener (MIT), then buckets results into
+BUY / WATCH / SELL and writes data/scan-results.json for the web app.
 
-Methodology adapted from RyanJHamby/stock-screener (MIT licensed).
+Weighted BUY score (0-110), mirroring Hamby's signal engine:
+  - Trend / Stage-2 quality ....... 40  (distance above SMAs + SMA slopes, linear)
+  - Fundamentals .................. 40  (revenue growth, EPS growth, margins)
+  - Risk / Reward ................. 15  (ATR-based stop vs 30% target)
+  - Relative strength vs SPY ...... 10  (RS slope, linear)
+  - Volume behavior ............... 10  (up-day vs down-day volume)
+
+SELL score (0-100) is a separate bearish model for Stage-4 breakdowns.
 Educational use only — not financial advice.
 """
 
 import json
+import os
 import sys
 from datetime import datetime, timezone
 
@@ -20,101 +28,268 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-# Curated liquid universe. Extend freely — GitHub Actions has no quota wall.
+# ~300 liquid US names across sectors. Server-side = no quota, so this is cheap.
 UNIVERSE = [
-    "NVDA", "MSFT", "AAPL", "META", "AVGO", "AMZN", "GOOGL", "LLY", "JPM", "XOM",
-    "COST", "WMT", "V", "UNH", "HD", "PG", "MA", "ORCL", "CVX", "MRK",
-    "ABBV", "KO", "PEP", "BAC", "CRM", "AMD", "NFLX", "ADBE", "TMO", "ACN",
-    "LIN", "MCD", "ABT", "CSCO", "WFC", "DHR", "INTU", "QCOM", "TXN", "PM",
-    "IBM", "GE", "CAT", "NOW", "ISRG", "AMGN", "SPGI", "UBER", "BKNG", "PLTR",
+    # Mega / large cap tech & comm
+    "AAPL","MSFT","NVDA","GOOGL","GOOG","AMZN","META","AVGO","ORCL","ADBE","CRM","AMD","INTC","QCOM","TXN",
+    "CSCO","IBM","NOW","INTU","AMAT","MU","LRCX","KLAC","SNPS","CDNS","ADI","MRVL","NXPI","MCHP","ON",
+    "PLTR","SNOW","NET","DDOG","CRWD","ZS","PANW","FTNT","WDAY","TEAM","HUBS","MDB","ANET","SMCI","DELL",
+    "NFLX","DIS","CMCSA","T","VZ","TMUS","CHTR","EA","TTWO","ROKU","SPOT","UBER","LYFT","ABNB","DASH",
+    # Financials
+    "JPM","BAC","WFC","C","GS","MS","SCHW","BLK","SPGI","AXP","V","MA","PYPL","COF","USB","PNC","TFC",
+    "CB","MMC","AON","ICE","CME","MCO","PGR","TRV","AIG","MET","PRU","ALL","AFL",
+    # Healthcare
+    "LLY","UNH","JNJ","ABBV","MRK","TMO","ABT","DHR","PFE","AMGN","ISRG","SYK","BSX","MDT","GILD","VRTX",
+    "REGN","CI","CVS","HUM","ELV","ZTS","BDX","HCA","MCK","CNC","MRNA","BIIB","IQV","IDXX","DXCM","A",
+    # Consumer
+    "WMT","COST","HD","LOW","TGT","PG","KO","PEP","MCD","SBUX","NKE","LULU","TJX","ROST","DG","DLTR",
+    "CL","KMB","MDLZ","MO","PM","KHC","GIS","HSY","KDP","MNST","EL","CMG","YUM","DPZ","ORLY","AZO",
+    "BKNG","MAR","HLT","RCL","CCL","F","GM","APTV","DHI","LEN","NVR","PHM","GRMN","WHR",
+    # Industrials / materials / energy
+    "CAT","DE","HON","GE","BA","LMT","RTX","NOC","GD","UNP","UPS","FDX","CSX","NSC","EMR","ETN","ITW",
+    "PH","ROK","CMI","PCAR","GWW","FAST","PAYX","ADP","WM","RSG","MMM","DOW","DD","LIN","APD","SHW",
+    "ECL","NEM","FCX","NUE","STLD","VMC","MLM","XOM","CVX","COP","SLB","EOG","MPC","PSX","VLO","OXY",
+    "WMB","KMI","OKE","HES","DVN","FANG","HAL","BKR",
+    # Utilities / REITs
+    "NEE","DUK","SO","D","AEP","EXC","SRE","XEL","ED","PEG","AEE","WEC","ES","PCG","AVA","OGS","NWN",
+    "AMT","PLD","EQIX","CCI","PSA","O","SPG","WELL","DLR","SBAC","VICI","AVB","EQR","IRT","UMH","SBRA",
+    # Small/mid-cap momentum & Russell names
+    "BOOT","SCVL","HIBB","AAON","WERN","MLI","HOMB","WAFD","PFS","SUPN","OMI","ICUI","CALX","PRGS","SPSC",
+    "SM","CRGY","REPX","SXT","KWR","ASH","SHEN","CCOI","TDS","COIN","MSTR","SOFI","RIVN","LCID","AFRM",
+    "CVNA","DKNG","RBLX","U","PINS","SNAP","HOOD","TOST","SHOP","SE","MELI","GLOB",
 ]
+UNIVERSE = sorted(set(UNIVERSE))
 
 BENCHMARK = "SPY"
 
 
+# ---------- indicators ----------
 def sma(series, period):
     if len(series) < period:
         return np.nan
     return series.iloc[-period:].mean()
 
 
-def sma_at(series, period, offset):
-    """SMA ending `offset` bars before the last bar."""
-    end = len(series) - offset
-    if end < period:
-        return np.nan
-    return series.iloc[end - period:end].mean()
+def sma_series(series, period):
+    return series.rolling(window=period, min_periods=period).mean()
 
 
-def rel_strength(stock_closes, spy_closes, lb=126):
-    if len(stock_closes) < lb + 1 or len(spy_closes) < lb + 1:
-        return None
-    s = (stock_closes.iloc[-1] - stock_closes.iloc[-1 - lb]) / stock_closes.iloc[-1 - lb]
-    m = (spy_closes.iloc[-1] - spy_closes.iloc[-1 - lb]) / spy_closes.iloc[-1 - lb]
-    return {"stockRet": s * 100, "mktRet": m * 100, "diff": (s - m) * 100}
+def slope_pct_per_day(series, periods=20):
+    """Linear-regression slope over recent periods, as % of avg price per day."""
+    s = series.dropna()
+    if len(s) < periods:
+        return 0.0
+    recent = s.iloc[-periods:]
+    x = np.arange(len(recent))
+    if np.std(x) == 0:
+        return 0.0
+    coef = np.polyfit(x, recent.values, 1)[0]
+    avg = np.mean(recent.values)
+    return (coef / avg * 100) if avg else 0.0
+
+
+def atr(df, period=14):
+    high, low, close = df["High"], df["Low"], df["Close"]
+    prev_close = close.shift(1)
+    tr = pd.concat([(high - low), (high - prev_close).abs(), (low - prev_close).abs()], axis=1).max(axis=1)
+    return tr.rolling(period).mean().iloc[-1]
 
 
 def classify_stage(closes):
     price = closes.iloc[-1]
     s50, s150, s200 = sma(closes, 50), sma(closes, 150), sma(closes, 200)
-    s200prev = sma_at(closes, 200, 22)
-    if np.isnan(s50) or np.isnan(s150) or np.isnan(s200):
+    s200_prev = closes.iloc[-222:-22].mean() if len(closes) >= 222 else np.nan
+    if np.isnan(s50) or np.isnan(s200):
         return "Unknown"
-    rising200 = (not np.isnan(s200prev)) and s200 > s200prev
-    aligned = s50 > s150 > s200
-    below_all = price < s50 and price < s150 and price < s200
-    if aligned and price > s50 and rising200:
+    rising200 = (not np.isnan(s200_prev)) and s200 > s200_prev
+    aligned = (not np.isnan(s150)) and s50 > s150 > s200
+    if price < s50 and price < s200 and s50 < s200:
+        return "Stage 4 - Declining"
+    if price > s50 and s50 > s200 and rising200:
         return "Stage 2 - Advancing"
     if price > s200 and not aligned:
         return "Stage 1 - Basing"
-    if below_all and (not np.isnan(s200prev)) and s200 < s200prev:
-        return "Stage 4 - Declining"
     return "Stage 3 - Topping"
 
 
-def trend_template(df, spy_closes):
+# ---------- weighted BUY score (Hamby-style, 0-110) ----------
+def score_trend(closes, price):
+    """Stage-2 quality: 40 pts max."""
+    s50, s200 = sma(closes, 50), sma(closes, 200)
+    if np.isnan(s50) or np.isnan(s200):
+        return 0.0, {}
+    dist50 = (price - s50) / s50 * 100
+    dist200 = (price - s200) / s200 * 100
+    slope50 = slope_pct_per_day(sma_series(closes, 50), 20)
+    slope200 = slope_pct_per_day(sma_series(closes, 200), 20)
+    distance = min(15, max(0, (dist50 / 15.0 * 10) + (dist200 / 20.0 * 5)))
+    slope = min(15, max(0, (slope50 / 0.08 * 10) + (slope200 / 0.05 * 5)))
+    trend = distance + slope
+    # over-extension penalty
+    if dist50 > 30:
+        trend -= 10
+    elif dist50 > 20:
+        trend -= 5
+    trend = max(0, min(trend, 40))
+    return trend, {"dist50": round(dist50, 1), "slope50": round(slope50, 3)}
+
+
+def score_fundamentals(info):
+    """Revenue growth + EPS growth + margins: 40 pts max. Neutral=20 if missing."""
+    if not info:
+        return 20.0
+    score = 0.0
+    # Revenue growth (15 pts): map 0->0, +20% YoY -> 15
+    rev = info.get("revenueGrowth")
+    if rev is not None:
+        score += min(15, max(0, (rev * 100) / 20.0 * 15))
+    else:
+        score += 7.5
+    # EPS growth (15 pts): map -20%->0, +60%->15 (linear (eps+20)/80*15)
+    eps = info.get("earningsGrowth")
+    if eps is not None:
+        score += min(15, max(0, ((eps * 100) + 20) / 80.0 * 15))
+    else:
+        score += 7.5
+    # Profit margin (10 pts): 0->0, 20%+->10
+    margin = info.get("profitMargins")
+    if margin is not None:
+        score += min(10, max(0, (margin * 100) / 20.0 * 10))
+    else:
+        score += 5
+    return min(40, score)
+
+
+def score_volume(df):
+    """Up-day vs down-day volume: 10 pts, neutral 5."""
+    if "Volume" not in df.columns or len(df) < 30:
+        return 5.0
+    closes = df["Close"].iloc[-6:]
+    vols = df["Volume"].iloc[-5:]
+    up_v = dn_v = up_n = dn_n = 0.0
+    for i in range(1, len(closes)):
+        chg = closes.iloc[i] - closes.iloc[i - 1]
+        v = vols.iloc[i - 1]
+        if chg > 0:
+            up_v += v; up_n += 1
+        else:
+            dn_v += v; dn_n += 1
+    avg_up = up_v / up_n if up_n else 0
+    avg_dn = dn_v / dn_n if dn_n else 0
+    ratio = (avg_up / avg_dn) if avg_dn > 0 else 1.0
+    return min(10, max(0, 5 + (ratio - 1.0) * 10))
+
+
+def score_rs(closes, spy_closes):
+    """RS-slope vs SPY: 10 pts, neutral 5."""
+    n = min(len(closes), len(spy_closes))
+    if n < 40:
+        return 5.0, None
+    rs = (closes.iloc[-n:].values / spy_closes.iloc[-n:].values)
+    rs = pd.Series(rs)
+    rs_slope = slope_pct_per_day(rs, 20) / 100.0  # back to raw ratio slope scale
+    # Hamby: 5 + rs_slope*16.67 (his rs_slope is on a ~-0.3..0.3 scale)
+    sc = min(10, max(0, 5 + (rs_slope * 1667)))  # scale factor to match pct slope
+    # 6-month relative return for display
+    lb = 126
+    diff = None
+    if len(closes) > lb and len(spy_closes) > lb:
+        sret = (closes.iloc[-1] - closes.iloc[-1 - lb]) / closes.iloc[-1 - lb]
+        mret = (spy_closes.iloc[-1] - spy_closes.iloc[-1 - lb]) / spy_closes.iloc[-1 - lb]
+        diff = round((sret - mret) * 100, 1)
+    return sc, diff
+
+
+def score_risk_reward(df, closes, price, stage):
+    """ATR-stop vs 30% target: 15 pts."""
+    a = atr(df, 14)
+    if a is None or np.isnan(a) or a <= 0:
+        return 0.0, None
+    stop = price - 2.0 * a
+    risk = price - stop
+    target = price * 1.30 if stage.startswith("Stage 2") else (sma(closes, 50) * 1.25 if not np.isnan(sma(closes, 50)) else price * 1.25)
+    reward = target - price
+    if risk <= 0:
+        return 0.0, None
+    rr = reward / risk
+    sc = 0.0 if rr < 2.0 else min(15, (rr - 2.0) * 6 + 3)
+    return sc, round(rr, 2)
+
+
+# ---------- bearish SELL score (0-100) ----------
+def score_sell(closes, df, spy_closes, price):
+    s50, s150, s200 = sma(closes, 50), sma(closes, 150), sma(closes, 200)
+    if np.isnan(s50) or np.isnan(s200):
+        return 0.0
+    score = 0.0
+    # below key SMAs (40)
+    if price < s50: score += 12
+    if price < s200: score += 16
+    if (not np.isnan(s150)) and s50 < s150: score += 6
+    if s50 < s200: score += 6
+    # falling SMAs (25)
+    slope50 = slope_pct_per_day(sma_series(closes, 50), 20)
+    slope200 = slope_pct_per_day(sma_series(closes, 200), 20)
+    if slope50 < 0: score += min(15, abs(slope50) / 0.08 * 15)
+    if slope200 < 0: score += min(10, abs(slope200) / 0.05 * 10)
+    # distance below 52w high / near 52w low (20)
+    hi = df["High"].iloc[-252:].max() if len(df) >= 252 else df["High"].max()
+    lo = df["Low"].iloc[-252:].min() if len(df) >= 252 else df["Low"].min()
+    below_high = (hi - price) / hi * 100
+    score += min(12, below_high / 50.0 * 12)   # 50%+ off highs -> full
+    near_low = (price - lo) / lo * 100
+    score += min(8, max(0, (20 - near_low) / 20.0 * 8))  # within 20% of lows
+    # negative RS (15)
+    _, diff = score_rs(closes, spy_closes)
+    if diff is not None and diff < 0:
+        score += min(15, abs(diff) / 30.0 * 15)
+    return round(min(100, score), 1)
+
+
+def analyze(ticker, df, spy_closes, info):
     closes = df["Close"].dropna()
-    highs = df["High"].dropna()
-    lows = df["Low"].dropna()
     if len(closes) < 200:
         return None
-    price = closes.iloc[-1]
-    s50, s150, s200 = sma(closes, 50), sma(closes, 150), sma(closes, 200)
-    s200prev = sma_at(closes, 200, 22)
-    hi52 = highs.iloc[-252:].max() if len(highs) >= 252 else highs.max()
-    lo52 = lows.iloc[-252:].min() if len(lows) >= 252 else lows.min()
-    rs = rel_strength(closes, spy_closes)
-
-    criteria = []
-    criteria.append(("Price above 150 & 200-day SMA", bool(price > s150 and price > s200), 15))
-    criteria.append(("150-day SMA above 200-day SMA", bool(s150 > s200), 15))
-    criteria.append(("200-day SMA trending up", bool((not np.isnan(s200prev)) and s200 > s200prev), 15))
-    criteria.append(("50-day SMA above 150 & 200", bool(s50 > s150 and s50 > s200), 15))
-    criteria.append(("Price above 50-day SMA", bool(price > s50), 10))
-    pct_above_low = (price - lo52) / lo52 * 100
-    criteria.append(("At least 30% above 52-week low", bool(pct_above_low >= 30), 15))
-    pct_below_high = (hi52 - price) / hi52 * 100
-    criteria.append(("Within 25% of 52-week high", bool(pct_below_high <= 25), 15))
-    rs_pass = rs is not None and rs["diff"] > 0
-    criteria.append(("Positive relative strength vs SPY", bool(rs_pass), 10))
-
-    score = sum(pts for _, ok, pts in criteria if ok)
-    pass_count = sum(1 for _, ok, _ in criteria if ok)
+    price = float(closes.iloc[-1])
     stage = classify_stage(closes)
-    strong = score >= 70 and pass_count >= 7
-    verdict = "BUY CANDIDATE" if strong else ("WATCH" if score >= 55 else "AVOID")
+
+    trend, tdet = score_trend(closes, price)
+    fund = score_fundamentals(info)
+    vol = score_volume(df)
+    rs, rs_diff = score_rs(closes, spy_closes)
+    rr, rr_ratio = score_risk_reward(df, closes, price, stage)
+    buy = round(trend + fund + vol + rs + rr, 1)
+
+    sell = score_sell(closes, df, spy_closes, price)
+
+    # verdict from weighted buy score + stage
+    if buy >= 75 and stage.startswith("Stage 2"):
+        verdict = "BUY"
+    elif sell >= 55 and stage.startswith("Stage 4"):
+        verdict = "SELL"
+    elif buy >= 55:
+        verdict = "WATCH"
+    elif sell >= 45:
+        verdict = "SELL"
+    else:
+        verdict = "WATCH" if buy >= 45 else "NEUTRAL"
 
     return {
-        "price": round(float(price), 2),
-        "score": int(score),
-        "maxScore": 110,
-        "passCount": int(pass_count),
+        "ticker": ticker,
+        "price": round(price, 2),
         "stage": stage,
+        "buyScore": round(float(buy), 1),
+        "sellScore": round(float(sell), 1),
         "verdict": verdict,
-        "pct_above_52w_low": round(float(pct_above_low), 1),
-        "pct_below_52w_high": round(float(pct_below_high), 1),
-        "rs_vs_spy": round(float(rs["diff"]), 1) if rs else None,
-        "criteria": [{"label": l, "pass": ok, "pts": pts} for l, ok, pts in criteria],
+        "rs_vs_spy": (round(float(rs_diff), 1) if rs_diff is not None else None),
+        "rr_ratio": (round(float(rr_ratio), 2) if rr_ratio is not None else None),
+        "weights": {
+            "trend": round(float(trend), 1),
+            "fundamentals": round(float(fund), 1),
+            "volume": round(float(vol), 1),
+            "relative_strength": round(float(rs), 1),
+            "risk_reward": round(float(rr), 1),
+        },
     }
 
 
@@ -129,8 +304,20 @@ def fetch_history(ticker):
         return None
 
 
+def fetch_info(ticker):
+    try:
+        info = yf.Ticker(ticker).info
+        return {
+            "revenueGrowth": info.get("revenueGrowth"),
+            "earningsGrowth": info.get("earningsGrowth"),
+            "profitMargins": info.get("profitMargins"),
+        }
+    except Exception:
+        return None
+
+
 def main():
-    print(f"Minervini daily scan starting — {len(UNIVERSE)} tickers")
+    print(f"Weighted daily scan starting — {len(UNIVERSE)} tickers")
     spy_df = fetch_history(BENCHMARK)
     if spy_df is None:
         print("FATAL: could not fetch SPY benchmark", file=sys.stderr)
@@ -141,23 +328,24 @@ def main():
     for i, t in enumerate(UNIVERSE, 1):
         df = fetch_history(t)
         if df is None:
-            print(f"  [{i}/{len(UNIVERSE)}] {t}: skipped (no data)")
             continue
-        r = trend_template(df, spy_closes)
+        info = fetch_info(t)
+        r = analyze(t, df, spy_closes, info)
         if r is None:
-            print(f"  [{i}/{len(UNIVERSE)}] {t}: skipped (insufficient history)")
             continue
-        r["ticker"] = t
         results.append(r)
-        print(f"  [{i}/{len(UNIVERSE)}] {t}: {r['score']}/110  {r['stage']}  {r['verdict']}")
+        if i % 25 == 0:
+            print(f"  …{i}/{len(UNIVERSE)} scanned")
 
-    results.sort(key=lambda x: x["score"], reverse=True)
+    buys = sorted([r for r in results if r["verdict"] == "BUY"], key=lambda x: x["buyScore"], reverse=True)[:50]
+    sells = sorted([r for r in results if r["verdict"] == "SELL"], key=lambda x: x["sellScore"], reverse=True)[:50]
+    # Watch = everything else, ranked by how close to a buy it is
+    watch = sorted([r for r in results if r["verdict"] in ("WATCH", "NEUTRAL")], key=lambda x: x["buyScore"], reverse=True)[:50]
 
-    # Market regime gate: how broad is participation? (share of names in Stage 2)
-    stage2 = sum(1 for r in results if r["stage"].startswith("Stage 2"))
-    breadth = round(stage2 / len(results) * 100, 1) if results else 0.0
     spy_stage = classify_stage(spy_closes)
     market_ok = spy_stage.startswith("Stage 1") or spy_stage.startswith("Stage 2")
+    stage2 = sum(1 for r in results if r["stage"].startswith("Stage 2"))
+    breadth = round(stage2 / len(results) * 100, 1) if results else 0.0
 
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -168,15 +356,23 @@ def main():
             "breadth_pct_stage2": breadth,
             "regime_supportive": bool(market_ok),
         },
-        "results": results,
+        "scoring": {
+            "model": "Weighted (adapted from RyanJHamby/stock-screener)",
+            "buy_max": 110,
+            "components": {"trend": 40, "fundamentals": 40, "risk_reward": 15, "relative_strength": 10, "volume": 10},
+        },
+        "buys": buys,
+        "watch": watch,
+        "sells": sells,
+        "counts": {"buy": len(buys), "watch": len(watch), "sell": len(sells), "scanned": len(results)},
     }
 
-    import os
     os.makedirs("data", exist_ok=True)
     with open("data/scan-results.json", "w") as f:
         json.dump(out, f, indent=2)
-    print(f"\nWrote data/scan-results.json — {len(results)} stocks, "
-          f"SPY {spy_stage}, breadth {breadth}% Stage 2")
+    print(f"\nWrote data/scan-results.json — {len(results)} scanned, "
+          f"{len(buys)} buys / {len(watch)} watch / {len(sells)} sells, "
+          f"SPY {spy_stage}, breadth {breadth}%")
 
 
 if __name__ == "__main__":
