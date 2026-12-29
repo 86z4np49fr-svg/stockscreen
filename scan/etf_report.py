@@ -89,6 +89,71 @@ NARR = [
 ]
 STAGE_KEY = {'Stage 1':'s1','Stage 2':'s2','Stage 3':'s3','Stage 4':'s4'}
 
+# How the scanner assigns a verdict (mirrors scan/daily_scan.py) — shown on the
+# changes page so a BUY<->SELL move is explainable.
+METHODOLOGY = {
+    "buy": "BUY — buyScore \u2265 75 and the stock is in a Stage 2 (advancing) trend.",
+    "sell": "SELL — sellScore \u2265 55 while in Stage 4 (declining), or buyScore below 55 with sellScore \u2265 45.",
+    "watch": "WATCH — buyScore \u2265 55 but not a BUY (else NEUTRAL).",
+    "components": "buyScore (0\u2013110) = trend / Stage-2 quality (40) + fundamentals (40) + risk/reward (15) + relative strength vs SPY (10) + volume (10). sellScore (0\u2013100) is a separate Stage-4 breakdown model.",
+    "note": "A decision flips when these cross together: the trend stage turns (e.g. Stage 2\u21924), buyScore falls under 75, and the bearish sellScore rises \u2014 or the reverse for SELL\u2192BUY.",
+}
+COMP_LABELS = {"trend":"trend/stage","fundamentals":"fundamentals","volume":"volume",
+               "relative_strength":"RS vs SPY","risk_reward":"risk/reward"}
+
+def _num(x):
+    return ("%g" % x) if isinstance(x, (int, float)) else "\u2014"
+
+def _top_driver(cur_it, prev_it):
+    """Largest-moving buyScore component between the two scans, if notable."""
+    if not cur_it or not prev_it:
+        return None
+    cw = cur_it.get('weights') or {}; pw = prev_it.get('weights') or {}
+    best = None
+    for k in ("trend","fundamentals","volume","relative_strength","risk_reward"):
+        if isinstance(cw.get(k), (int, float)) and isinstance(pw.get(k), (int, float)):
+            d = abs(cw[k] - pw[k])
+            if best is None or d > best[0]:
+                best = (d, k, pw[k], cw[k])
+    if not best or best[0] < 1:
+        return None
+    _, k, p, c = best
+    return f"driver: {COMP_LABELS[k]} {_num(p)}\u2192{_num(c)}"
+
+def why_change(cur_it, prev_it, kind):
+    """One compact sentence explaining a verdict move against the scanner's rule."""
+    cstage = (cur_it.get('stage','') if cur_it else '').split(' - ')[0]
+    pstage = (prev_it.get('stage','') if prev_it else '').split(' - ')[0]
+    cb = cur_it.get('buyScore') if cur_it else None
+    cs = cur_it.get('sellScore') if cur_it else None
+    pb = prev_it.get('buyScore') if prev_it else None
+    ps = prev_it.get('sellScore') if prev_it else None
+    stage_txt = f"{pstage}\u2192{cstage}" if (pstage and cstage and pstage != cstage) else (cstage or pstage)
+    bits = []
+    if kind == 'new_buy':
+        bits.append(f"buyScore {_num(pb)}\u2192{_num(cb)} (BUY needs \u226575 in Stage 2)")
+        if stage_txt: bits.append(stage_txt)
+    elif kind == 'new_sell':
+        if cstage == 'Stage 4' and isinstance(cs, (int, float)) and cs >= 55:
+            bits.append(f"sellScore {_num(ps)}\u2192{_num(cs)} (\u226555 in Stage 4)")
+        elif isinstance(cb, (int, float)) and cb < 55 and isinstance(cs, (int, float)) and cs >= 45:
+            bits.append(f"buyScore fell to {_num(cb)} (<55), sellScore {_num(cs)} (\u226545)")
+        else:
+            bits.append(f"sellScore {_num(ps)}\u2192{_num(cs)}, buyScore {_num(pb)}\u2192{_num(cb)}")
+        if stage_txt: bits.append(stage_txt)
+    elif kind == 'dropped_buy':
+        bits.append(f"buyScore {_num(pb)}\u2192{_num(cb)} (below 75)")
+        if pstage != cstage and stage_txt: bits.append(stage_txt)
+    elif kind == 'dropped_sell':
+        bits.append(f"sellScore {_num(ps)}\u2192{_num(cs)}, buyScore {_num(pb)}\u2192{_num(cb)}")
+        if pstage != cstage and stage_txt: bits.append(stage_txt)
+    elif kind == 'flip':
+        bits.append(f"buyScore {_num(pb)}\u2192{_num(cb)}, sellScore {_num(ps)}\u2192{_num(cs)}")
+        if stage_txt: bits.append(stage_txt)
+    drv = _top_driver(cur_it, prev_it)
+    if drv: bits.append(drv)
+    return " \u00b7 ".join(b for b in bits if b)
+
 # ---- helpers ---------------------------------------------------------------
 def load(path):
     d = json.load(open(path))
@@ -226,14 +291,26 @@ def build_changes(cur_d, cur, prev_d, prev):
                         "changed": cur_st[sym]["stance"] != prev_st[sym]["stance"]})
     cs_val = lambda m: -(m['sellScore'] or 0)
     cb_val = lambda m: -(m['buyScore'] or 0)
+
+    def mover(scan_items, t, kind):
+        m = meta(scan_items, t)
+        m["why"] = why_change(cur.get(t), prev.get(t), kind)
+        m["prev_verdict"] = (prev.get(t) or {}).get("verdict")
+        return m
+
+    def flip(t, frm, to):
+        return {"ticker": t, "from": frm, "to": to,
+                "why": why_change(cur.get(t), prev.get(t), "flip")}
+
     chg = {
         "cur_asof": cur_d['generated_at'], "prev_asof": prev_d['generated_at'],
-        "new_buys": sorted((meta(cur,t) for t in cb-pb), key=cb_val),
-        "dropped_buys": sorted((meta(prev,t) for t in pb-cb), key=cb_val),
-        "new_sells": sorted((meta(cur,t) for t in cs-ps), key=cs_val),
-        "dropped_sells": sorted((meta(prev,t) for t in ps-cs), key=cs_val),
-        "flips": ([{"ticker":t,"from":"BUY","to":"SELL"} for t in (cs & pb)]
-                  + [{"ticker":t,"from":"SELL","to":"BUY"} for t in (cb & ps)]),
+        "method": METHODOLOGY,
+        "new_buys": sorted((mover(cur,t,"new_buy") for t in cb-pb), key=cb_val),
+        "dropped_buys": sorted((mover(prev,t,"dropped_buy") for t in pb-cb), key=cb_val),
+        "new_sells": sorted((mover(cur,t,"new_sell") for t in cs-ps), key=cs_val),
+        "dropped_sells": sorted((mover(prev,t,"dropped_sell") for t in ps-cs), key=cs_val),
+        "flips": ([flip(t,"BUY","SELL") for t in (cs & pb)]
+                  + [flip(t,"SELL","BUY") for t in (cb & ps)]),
         "etf": etf,
         "etf_changed": [e for e in etf if e["changed"]],
         "market": {"cur": cur_d['market'], "prev": prev_d['market']},

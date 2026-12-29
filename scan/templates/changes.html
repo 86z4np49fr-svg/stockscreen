@@ -58,13 +58,23 @@
   .box.insell .bh{background:var(--badbg);color:var(--bad)}
   .box.out .bh{background:var(--surface2);color:var(--ink2)}
   .box .bh .c{font-size:12px;opacity:.85}
-  .row2{display:flex;align-items:center;gap:10px;padding:9px 15px;border-bottom:1px solid var(--line);font-size:13px}
+  .row2{padding:9px 15px;border-bottom:1px solid var(--line);font-size:13px}
   .row2:last-child{border-bottom:none}
+  .row2 .r2top{display:flex;align-items:center;gap:10px}
   .row2 .tk{font-weight:700;min-width:54px}
   .row2 .meta{flex:1;color:var(--ink3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .row2 .sc{font-weight:650;min-width:42px;text-align:right}
   .row2 .sc.b{color:var(--good)} .row2 .sc.s{color:var(--bad)}
   .row2 .stg{font-size:10px;color:var(--ink3);min-width:52px;text-align:right}
+  .row2 .why{font-size:11px;color:var(--ink3);margin-top:4px;line-height:1.4}
+  .row2 .why .pv{color:var(--ink2);font-weight:600}
+  .criteria{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;margin:16px 0}
+  .criteria h2{margin:0 0 9px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+  .criteria ul{margin:0;padding-left:17px;font-size:13px;color:var(--ink2)}
+  .criteria li{margin:3px 0}
+  .criteria .rule b{color:var(--ink)}
+  .criteria .comp{margin-top:9px;font-size:12px;color:var(--ink3)}
+  .criteria .note{margin-top:8px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px}
   .empty{padding:16px 15px;color:var(--ink3);font-size:13px;font-style:italic}
 
   .nochange{text-align:center;padding:40px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
@@ -99,10 +109,13 @@ function fmtDate(iso){const d=new Date(iso);return d.toISOString().slice(0,16).r
 function row(it,kind){
   const scoreVal = kind==='buy'? it.buyScore : it.sellScore;
   const sc = kind==='buy'? 'b':'s';
-  return `<div class="row2"><span class="tk">${it.ticker}</span>
+  const pv = it.prev_verdict? `<span class="pv">was ${it.prev_verdict}</span> · ` : '';
+  const whyTxt = it.why || '';
+  const why = (pv || whyTxt)? `<div class="why">${pv}${whyTxt}</div>` : '';
+  return `<div class="row2"><div class="r2top"><span class="tk">${it.ticker}</span>
     <span class="meta">${it.name} · ${it.sector}</span>
     <span class="stg">${it.stage}</span>
-    <span class="sc ${sc}">${scoreVal!=null?scoreVal.toFixed(0):'—'}</span></div>`;
+    <span class="sc ${sc}">${scoreVal!=null?scoreVal.toFixed(0):'—'}</span></div>${why}</div>`;
 }
 function box(cls,title,count,items,kind,emptyMsg){
   const body = items.length? items.map(it=>row(it,kind)).join('') : `<div class="empty">${emptyMsg}</div>`;
@@ -142,6 +155,20 @@ function render(){
     <div class="row" style="margin-top:4px">Breadth (Stage 2): ${bP}% → <b>${bC}%</b> <span class="delta ${dcls}">${bDelta>0?'+':''}${bDelta.toFixed(1)} pts</span></div>
   </div>`;
 
+  // how a verdict is decided (basis for every buy/sell change below)
+  if(CHG.method){
+    const m=CHG.method;
+    html+=`<div class="criteria"><h2>How a verdict is decided</h2>
+      <ul>
+        <li class="rule">${m.buy.replace('BUY','<b>BUY</b>')}</li>
+        <li class="rule">${m.sell.replace('SELL','<b>SELL</b>')}</li>
+        <li class="rule">${m.watch.replace('WATCH','<b>WATCH</b>')}</li>
+      </ul>
+      <div class="comp">${m.components}</div>
+      <div class="note">${m.note}</div>
+    </div>`;
+  }
+
   if(total===0){
     html+=`<div class="nochange"><div class="big">✓ No changes vs previous scan</div>
       <p style="color:var(--ink3)">Buy/sell lists and all ETF stances held. Market regime unchanged.</p></div>`;
@@ -164,7 +191,7 @@ function render(){
   // flips
   if(fl.length){
     html+=`<h2 class="sec">Direct buy ↔ sell flips <span class="cnt">${fl.length}</span></h2><div class="box">`;
-    fl.forEach(f=>{ html+=`<div class="row2"><span class="tk">${f.ticker}</span><span class="meta">${f.from} → ${f.to}</span></div>`; });
+    fl.forEach(f=>{ html+=`<div class="row2"><div class="r2top"><span class="tk">${f.ticker}</span><span class="meta"><b style="color:var(--ink)">${f.from} → ${f.to}</b></span></div>${f.why?`<div class="why">${f.why}</div>`:''}</div>`; });
     html+=`</div>`;
   }
 
